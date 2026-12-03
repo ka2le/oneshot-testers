@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#0a181a"><title>Hadal Drift · Deep-sea Pinball</title><link rel="icon" href="data:,"><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div class="mast">
+<div class="identity"><svg class="mark" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="22.2"/><path d="M5 23q7-8 14-1t14 0 14-2M5 30q7-8 14-1t14 0 14-2M10 37q5-6 10-1t13 0 10-2M11 16q6-6 12 0t13-1"/><circle cx="33" cy="11" r="2" fill="currentColor" stroke="none"/></svg><div><h1>HADAL DRIFT</h1><p>Deep-sea pinball</p></div></div>
+<nav aria-label="Game settings"><button id="sound"><span class="icon" data-icon="sound"></span><span id="audioText">Sound on</span></button><button id="pause"><span class="icon" data-icon="pause"></span><span id="pauseText">Pause</span></button></nav>
+</div></header>
+<main>
+<aside class="telemetry" aria-label="Score and table instruments">
+<section class="scorebox"><h2>Score</h2><strong id="score">000,000</strong><div class="best"><span>Personal best</span><b id="best">000,000</b></div></section>
+<div class="counters"><div><h2>Ball</h2><div class="stat"><strong id="ballNo">01</strong><small> / 03</small></div></div><div><h2>Multiplier</h2><div class="stat"><strong id="mult">1</strong><small> ×</small></div></div></div>
+<section class="research" aria-label="Specimen hunt">
+<h2>Specimen hunt</h2><p id="researchHint">Shoot up through the turbine to light both samples.</p>
+<div class="researchMeter"><span id="researchProgress" aria-hidden="true"></span><b id="researchValue">0 / 6 spins</b></div>
+</section>
+<div class="sonar-foot"><span>Ball save</span><strong id="save">12 s on launch</strong></div>
+<details class="sonar"><summary>Live sonar</summary><canvas id="scope" width="460" height="286" aria-label="Sonar map showing balls and bumpers"></canvas></details>
+</aside>
+<section class="machine" aria-label="Pinball machine"><div class="cabinet"><i class="bolt tl"></i><i class="bolt tr"></i><i class="bolt bl"></i><i class="bolt br"></i><canvas id="field" tabindex="-1" width="880" height="1440" role="img" aria-label="Hadal Drift pinball playfield. Touch either side to flip."></canvas>
+<div class="overlay" id="overlay" hidden><div><h2 id="overlayTitle">Paused</h2><p id="overlayDetail"></p><button id="overlayAction">Resume</button></div></div></div>
+<div class="apron"><button id="launch"><span class="icon" data-icon="launch"></span><span id="launchText">Hold to launch</span><kbd>Space</kbd></button><div id="power"><i></i></div><div class="touchcontrols" id="touchControls" hidden><button data-flip="0" aria-label="Left flipper">◀ Flip</button><button id="touchNudge">Nudge</button><button data-flip="1" aria-label="Right flipper">Flip ▶</button></div></div>
+<div class="playStatus" id="playStatus" hidden><i class="live-dot"></i><span id="playText">Ball in play</span></div></section>
+<aside class="guides">
+<section class="contracts"><h2><span class="icon" data-icon="log"></span> <span id="contractsTitle">Dive contracts</span></h2>
+<p class="intro" id="contractIntro">Complete all three to start <em>Leviathan Multiball.</em></p>
+<div id="contractList"><div class="contract" data-type="sonar"><span class="badge" data-icon="radar"></span><div><h3>Sonar sweep</h3><p>Return to the bumpers.</p><div class="progress"><div class="ticks" id="ticks0"></div><b id="goal0">0 / 8</b></div></div></div>
+<div class="contract" data-type="salvage"><span class="badge" data-icon="crate"></span><div><h3>Wreck salvage</h3><p>Drop the three gold targets.</p><div class="progress"><div class="ticks" id="ticks1"></div><b id="goal1">0 / 3</b></div></div></div>
+<div class="contract" data-type="current"><span class="badge" data-icon="wave"></span><div><h3>Undertow run</h3><p>Shoot either outer orbit.</p><div class="progress"><div class="ticks" id="ticks2"></div><b id="goal2">0 / 2</b></div></div></div></div>
+<div id="jackpots" hidden><div class="jackpotLine"><span>Port orbit</span><b id="portJackpot">Lit</b></div><div class="jackpotLine"><span>Starboard orbit</span><b id="starJackpot">Lit</b></div><div class="jackpotLine"><span>Vault super</span><b id="superStatus">Unlit</b></div></div>
+</section>
+<section class="controls"><div class="keymap"><h2><span class="icon" data-icon="keys"></span> Controls</h2><dl><div><dt>Flippers</dt><dd><kbd>←</kbd><kbd>→</kbd></dd></div><div><dt>Nudge table</dt><dd><kbd>N</kbd></dd></div><div><dt>Pause</dt><dd><kbd>P</kbd></dd></div></dl></div><button id="guideBtn" aria-controls="rules" aria-expanded="false">Field guide <span>＋</span></button>
+<div class="rules" id="rules" hidden>
+<p><b>Skill shot</b> Release in the gold band for 2,500 points, once per ball.</p>
+<p><b>Sonar sweep</b> Plunges light up to six lamps. Each bumper hit after a flipper return lights two.</p>
+<p><b>Specimen hunt</b> Drive the turbine from below. Six spins light the jelly and star for 24 seconds. Cross both for a 3,200-point bonus. Multiball suspends the timer.</p>
+<p><b>Depth lanes</b> Flippers rotate A, B and C. Light all three to raise the multiplier up to 5× and arm an outlane kickback.</p>
+<p><b>Pressure Vault</b> Bumpers bank 200 points each, up to 5,000. The vault collects the bank. An unsaved drain halves it.</p>
+<p><b>Combos</b> Alternate salvage, vault and orbit shots within five seconds.</p>
+<p><b>Leviathan multiball</b> All three balls are protected for six seconds. Collect both orbit jackpots for 5,500 each, then shoot the vault for 14,000 and relight both orbits.</p>
+<p><b>Nudge</b> Two quick nudges are safe. A third risks a temporary tilt.</p></div></section>
+</aside></main><div class="sr" role="status" id="announcer"></div>
+<script src="physics.js"></script><script src="render.js"></script><script src="game.js"></script></body></html>
