@@ -122,5 +122,13 @@
     "quant": "Q3_K_XL",
     "variant": "OpenCode Studio",
     "keepDuplicate": true
+  },
+  "uploads/Dune-Serpent/Qwen4-35B-A3B-UD-Q4-K-XL-60ab8366/index.html": {
+    "game": "Dune Serpent",
+    "family": "Qwen",
+    "model": "Qwen4-35B-A3B",
+    "quant": "UD-Q4_K_XL",
+    "variant": "OpenCode VM - low thinking - 128K - MTP2",
+    "keepDuplicate": true
   }
 }
