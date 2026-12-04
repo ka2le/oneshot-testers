@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Dune Serpent — Desert Snake</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="stage">
+  <header class="hud">
+    <div class="hud-title">DUNE SERPENT</div>
+    <div class="hud-stats">
+      <div class="stat"><span class="stat-label">SCORE</span><span id="score" class="stat-value">0</span></div>
+      <div class="stat"><span class="stat-label">BEST</span><span id="best" class="stat-value">0</span></div>
+    </div>
+    <button id="pauseBtn" class="icon-btn" type="button" aria-label="Pause or resume">II</button>
+  </header>
+
+  <div class="board-wrap">
+    <canvas id="game" width="630" height="630" aria-label="Desert snake playfield"></canvas>
+    <div id="overlay" class="overlay" hidden>
+      <div class="overlay-card">
+        <h2 id="overlayTitle">PAUSED</h2>
+        <p id="overlayText">Press P or Space to resume</p>
+        <button id="overlayBtn" class="big-btn" type="button">RESUME</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="controls-hint">
+    <span class="hint-desktop"><kbd>W A S D</kbd> / <kbd>&#8592;&#8593;&#8595;&#8594;</kbd> move &nbsp;&middot;&nbsp; <kbd>P</kbd> pause &nbsp;&middot;&nbsp; <kbd>R</kbd> restart</span>
+    <span class="hint-touch">Swipe to steer, or use the pad</span>
+  </footer>
+
+  <div id="dpad" class="dpad" aria-hidden="true">
+    <button data-dir="up" type="button" aria-label="Up">&#9650;</button>
+    <div class="dpad-mid"></div>
+    <button data-dir="right" type="button" aria-label="Right">&#9654;</button>
+    <button data-dir="down" type="button" aria-label="Down">&#9660;</button>
+    <button data-dir="left" type="button" aria-label="Left">&#9664;</button>
+  </div>
+</main>
+<script src="game.js"></script>
+</body>
+</html>
