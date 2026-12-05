@@ -138,5 +138,13 @@
     "quant": "UD-Q4_K_XL",
     "variant": "OpenCode VM - xhigh thinking - 128K - MTP2 - mobile polish",
     "keepDuplicate": true
+  },
+  "uploads/Skyward/Qwen4-35B-A3B-UD-Q4-K-XL-300b70f7/index.html": {
+    "game": "Skyward",
+    "family": "Qwen",
+    "model": "Qwen4-35B-A3B",
+    "quant": "UD-Q4_K_XL",
+    "variant": "OpenCode VM - thinking off - 64K - MTP3 - 12 CPU threads",
+    "keepDuplicate": true
   }
 }
