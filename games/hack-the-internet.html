@@ -17,7 +17,7 @@
 </style>
 </head>
 <body>
-<canvas aria-label="Hack The Internet. Type 256 keys before the trace fills. Match the letters in each lock in any order for bonus points. Vary your keys, pause to cool down, avoid the red letter and repeat the gold one."></canvas>
+<canvas aria-label="Hack The Internet. Type 256 keys before the trace fills. Every safe keystroke cracks both locks. Vary your keys, pause to cool down, avoid red and rapidly repeat gold for triple damage and increasing points."></canvas>
 <input type="text" aria-label="Type to hack" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
 <div role="status" id="status"></div>
 <script>
@@ -213,11 +213,13 @@ function createSound() {
 
 const target = 256;
 const bars = 4;
+const goldWindow = 4.5;
 const bestKey = "hack-the-internet.best";
 const game = {
   phase:"idle", count:0, heat:0, rest:0, recent:[], streak:0,
   score:0, best:0, cracked:0, locks:[], payout:0,
   red:"X", redAge:1.55, redLife:7, lane:0, gold:"", goldAge:0, goldIn:0,
+  goldHits:0, goldLife:goldWindow, goldPulse:0,
   order:[0,1,2,3], shake:0, boost:0, flash:0, flashColor:"", endAge:0
 };
 try { game.best = Number(localStorage.getItem(bestKey)) || 0; } catch {}
@@ -233,20 +235,12 @@ function line(i) {
 }
 const logs = channels.map((_,i) => Array.from({length:4}, () => line(i)));
 
-const words = [
-  "NODE","PORT","CORE","GATE","DISK","LINK","HOST","ROOT",
-  "VAULT","RELAY","PROXY","CACHE","TOKEN","NEXUS","PATCH","SHELL",
-  "CIPHER","KERNEL","SIGNAL","UPLINK","ROUTER","PACKET","MIRROR","SOCKET",
-  "GATEWAY","ARCHIVE","NETWORK","SANDBOX","MAINNET","CLUSTER"
-];
 const lockColors = ["#54faff","#c99aff"];
 const points = n => n.toLocaleString("en-US");
 
 function nextLock(side) {
-  const available = words.filter(word => !word.includes(game.red)
-    && !game.locks.some(lock => lock.word===word));
-  const word = pick(available);
-  return {side, word, remaining:[...word], bonus:500*(word.length-3), wear:0, age:-1, pulse:0};
+  const [maxHp,bonus] = pick(side ? [[22,1500],[26,1750],[30,2000]] : [[12,500],[15,750],[18,1000]]);
+  return {side, hp:maxHp, maxHp, bonus, age:-1, pulse:0};
 }
 
 function lockPosition(side) {
@@ -258,27 +252,20 @@ function lockPosition(side) {
   };
 }
 
-function scoreKey(key,kind) {
+function scoreKey(kind) {
   if (kind==="red") return;
-  game.score += kind==="gold" ? 25 : 10;
+  const gold = kind==="gold";
+  game.score += gold ? 25*min(10,game.goldHits) : 10;
   for (const lock of game.locks) {
     if (lock.age>=0) continue;
-    let index = lock.remaining.indexOf(key);
-    // Free typing wears a lock down even if none of its letters are hit.
-    if (index<0) {
-      if (++lock.wear < 6) continue;
-      lock.wear = 0;
-      index = lock.remaining.findIndex(Boolean);
-    }
-    lock.remaining[index] = "";
+    lock.hp = max(0,lock.hp-(gold ? 3 : 1));
     lock.pulse = 1;
-    const broken = !lock.remaining.some(Boolean);
+    const broken = !lock.hp;
     const pos = lockPosition(lock.side);
     const color = lockColors[lock.side];
-    if (!broken) pos.x += (index-(lock.word.length-1)/2)*lockSize()*.7/w;
-    for (let i=0; i<(broken ? 40 : 5); i++) {
-      const a = rand(0,tau), v = broken ? rand(.2,1.15) : rand(.06,.22);
-      sparks.push({...pos,dx:v*cos(a),dy:v*sin(a),key:pick(lock.word+"[]/\\!"),age:0,
+    for (let i=0; i<(broken ? 36 : 3); i++) {
+      const a = rand(0,tau), v = broken ? rand(.2,1.15) : rand(.14,.31);
+      sparks.push({...pos,dx:v*cos(a),dy:v*sin(a),key:pick("01#[]/\\!"),age:0,
         life:broken ? rand(.44,1.1) : .32,color});
     }
     if (!broken) continue;
@@ -290,7 +277,7 @@ function scoreKey(key,kind) {
     game.flash = .36;
     game.flashColor = color;
     sound.crack(lock.side);
-    status.textContent = lock.word+" cracked. Plus "+lock.bonus+". Score "+game.score;
+    status.textContent = "Lock cracked. Plus "+lock.bonus+". Score "+game.score;
   }
 }
 
@@ -310,7 +297,7 @@ function start(firstKey) {
   }
   Object.assign(game, {phase:"live", count:0, heat:0, streak:0, recent:[], rest:0,
     score:0, cracked:0, locks:[], payout:0,
-    gold:"", goldIn:rand(8,12), endAge:0, boost:0, flash:0});
+    gold:"", goldHits:0, goldIn:rand(8,12), endAge:0, boost:0, flash:0});
   for (let i=0;i<2;i++) game.locks.push(nextLock(i));
   strikes = [];
   sparks = [];
@@ -351,18 +338,22 @@ function strike(key, auto) {
   }
   sound ??= createSound();
   const kind = key === game.gold ? "gold" : key === game.red ? "red" : "normal";
+  // Gold is a free burst. Only ordinary and red keys enter the run counter
+  // and the rolling sample used to calculate repetition.
   let cost;
   if (kind === "gold") {
+    if (!game.goldHits) game.goldLife = max(goldWindow,game.goldAge+3.5);
+    game.goldHits++;
+    game.goldPulse = 1;
     cost = -0.115;
-    game.recent.length = game.streak = 0;
   } else {
+    game.count++;
     cost = traceCost(key) + (kind === "red" ? 0.23 : 0);
   }
   const wasHot = game.heat > 0;
   game.heat = clamp(game.heat + cost);
   if (wasHot && !game.heat) reorder();
   game.rest = 0;
-  game.count++;
   game.boost = min(1,game.boost + .22);
   game.shake = max(game.shake,kind === "red" ? 13 : kind === "gold" ? 4 : 1 + game.heat*2.7);
   const color = kind === "gold" ? "#ffdc47" : kind === "red" ? "#ff2542" : pick(["#85ffbd","#3fff74","#63fff1","#e4fff5"]);
@@ -374,8 +365,8 @@ function strike(key, auto) {
     game.flash = kind === "red" ? .86 : .42;
     game.flashColor = color;
   }
-  strikes.push({key:key === " " ? "_" : key, kind, color, ...p, a:angle, size:rand(.62,1.08), age:0});
-  for (let i=0; i<(kind === "normal" ? 9 : 34); i++) {
+  if (kind!=="gold") strikes.push({key:key === " " ? "_" : key, kind, color, ...p, a:angle, size:rand(.62,1.08), age:0});
+  for (let i=0; i<(kind==="normal" ? 9 : kind==="gold" ? 14 : 34); i++) {
     const a = rand(0,tau), v = rand(.16,1.05);
     sparks.push({...p, dx:v*cos(a), dy:v*sin(a), key:pick(glyphs), age:0, life:rand(.22,.85), color});
   }
@@ -383,7 +374,7 @@ function strike(key, auto) {
   logs[n].shift();
   logs[n].push(line(n));
   sound.hit(kind,game.heat,game.count);
-  scoreKey(key,kind);
+  scoreKey(kind);
   if (game.heat >= 1) finish(false);
   else if (game.count === target) finish(true);
 }
@@ -395,6 +386,7 @@ function update(dt) {
   g.flash *= Math.exp(-6*dt);
   g.boost *= Math.exp(-1.3*dt);
   g.payout = max(0,g.payout-dt*1.6);
+  g.goldPulse = max(0,g.goldPulse-dt*6);
   spin += dt*(.041 + g.boost*.14) * (reduced.matches ? .12 : 1);
   for (const items of [strikes,sparks]) {
     for (let i=items.length-1;i>=0;i--) {
@@ -412,9 +404,7 @@ function update(dt) {
     g.lane = (g.lane + (g.gold ? 2 : 1))%4;
     g.redAge = 0;
     g.redLife = rand(5.6,8.4);
-    // Never ask the player to hit a dangerous letter to finish a lock.
-    const needed = g.locks.flatMap(l => l.remaining);
-    g.red = pick([...letters].filter(k => k!==g.gold && k!==g.red && !needed.includes(k)));
+    g.red = pick(letters.replace(g.gold,"").replace(g.red,""));
     status.textContent = "Avoid " + g.red + (g.gold ? ". Repeat " + g.gold : "");
   }
   if (g.phase === "idle") return;
@@ -432,14 +422,16 @@ function update(dt) {
   if (g.rest > 1.15) g.recent.length = g.streak = 0;
   if (g.gold) {
     g.goldAge += dt;
-    if (g.goldAge >= 2.75) {
+    if (g.goldAge >= g.goldLife) {
       g.gold = "";
-      g.goldIn = rand(12,19);
+      g.goldIn = rand(14,21);
       status.textContent = "Avoid " + g.red;
     }
   } else if (g.rest < .85 && (g.goldIn -= dt) <= 0) {
     g.gold = pick(letters.replace(g.red,""));
     g.goldAge = 0;
+    g.goldLife = goldWindow;
+    g.goldHits = 0;
     g.goldSide = floating("red").y < .5 ? 1 : -1;
     status.textContent = "Repeat " + g.gold + ". Avoid " + g.red;
   }
@@ -453,8 +445,9 @@ function floating(kind) {
     x:.08+.84*(forward ? t : 1-t),
     y:.5 + side*(.148 + .133*sin(PI*t)**7 + .008*sin(3*tau*t))
   };
-  const f = game.goldAge/2.75;
-  return {x:.4+.2*f, y:.5+game.goldSide*(.17+.035*sin(tau*f))};
+  const f = game.goldAge/goldWindow;
+  const offset = compact ? .14 : .185;
+  return {x:.5-.068*cos(PI*f), y:.5+game.goldSide*(offset+.018*sin(tau*f))};
 }
 
 // Cache glyphs once. All of the moving text in the rain and the map uses these sheets.
@@ -829,44 +822,74 @@ function lockSize() {
   return min(w*(compact ? .059 : .032),h*.058,52);
 }
 
+// A padlock made of terminal blocks. Split it from the outer edges inward.
+const padlock = [
+  "   #######   ",
+  "  ###   ###  ",
+  "  ##     ##  ",
+  "  ##     ##  ",
+  "  ##     ##  ",
+  "  #########  ",
+  "#############",
+  "###### ######",
+  "#####   #####",
+  "###### ######",
+  "###### ######",
+  "#############",
+  " ########### "
+];
+const fracture = [
+  [0,7],[1,8],[2,8],[3,9],[3,10],[4,11],[4,12],
+  [12,10],[11,10],[10,9],[9,9],[8,8],
+  [9,5],[8,6],[9,7],[8,7],[7,7],
+  [2,3],[3,2],[5,0],[6,0],[8,1],[9,2],
+  [7,12],[8,11],[7,10],[7,9],[3,6],[4,7],[5,8]
+];
+const blocks = [];
+padlock.forEach((row,j)=>[...row].forEach((ch,i)=>{
+  if (ch===" ") return;
+  const cut = fracture.findIndex(([a,b])=>a===i && b===j);
+  blocks.push({x:i-6,y:j-6,cut,weight:rand(.8,1.3)});
+}));
+
 function drawLock(lock) {
-  const {side,remaining,word,age,bonus,pulse} = lock;
+  const {side,hp,maxHp,age,bonus,pulse} = lock;
   const p = lockPosition(side);
   const x = p.x*w, y = p.y*h, size = lockSize();
   const color = lockColors[side];
-  const step = size*.7, half = step*(word.length+1)/2;
-  dim(x,y,half*1.72,size*2.35,.96);
+  const damage = 1-hp/maxHp;
+  const count = Math.round(damage*fracture.length);
+  const step = size*.155;
+  const burst = clamp(age/.57);
+  const move = reduced.matches ? 0 : 1-(1-burst)**3;
+  dim(x,y,size*3.1,size*2.1,.96);
   ctx.save();
+  ctx.globalAlpha = 1-burst;
+  for (const b of blocks) {
+    if (b.cut>=0 && b.cut<count) continue;
+    const split = b.x<0 ? -1 : 1;
+    const dx = b.x*(1+move*b.weight*2.5)+split*move*5;
+    const dy = b.y*(1+move*b.weight*2.5);
+    ctx.fillStyle = b.cut===count && count>0 ? "#fff" : color;
+    const s = step*(1-burst*.67);
+    ctx.fillRect(x+dx*step-s*.47,y+(dy-1.6)*step-s*.46,s*.94,s*.92);
+  }
   if (age<0) {
-    text("╭──╮",x,y-size*.81,size*.68,color,5);
-    text("[",x-half,y,size,color,9);
-    text("]",x+half,y,size,color,9);
-    for (let i=0;i<word.length;i++) {
-      const left = x+(i-(word.length-1)/2)*step;
-      if (remaining[i]) {
-        text(word[i],left,y,size*(1+pulse*.06),pulse>.6 ? "#fff" : color,6,"center",true);
-      } else {
-        ctx.globalAlpha = .44;
-        text("_",left,y,size,color);
-        ctx.globalAlpha = 1;
-      }
+    if (pulse>0 && count) {
+      const [i,j] = fracture[count-1];
+      ctx.globalAlpha = pulse;
+      text("*",x+(i-6)*step,y+(j-7.6)*step,size*.52,"#fff",9);
+      ctx.globalAlpha = 1;
     }
-    text("+"+points(bonus),x,y+size*.87,max(13,size*.49),color,4);
+    const percent = floor(100*(maxHp-hp)/maxHp);
+    const px = max(12,size*.52);
+    text(percent+"%  +"+points(bonus),x,y+size*1.19,px,color,5,"center",true);
   } else {
-    // Break the brackets apart and send the scrambled word flying with them.
-    const t = clamp(age/.62), move = reduced.matches ? 0 : 1-(1-t)**3;
-    ctx.globalAlpha = 1-t;
-    for (const [i,ch] of [...("["+word+"]")].entries()) {
-      const k = i-(word.length+1)/2;
-      const dx = k*step*(1+move*.9);
-      const dy = size*move*(i%2 ? -1 : 1)*(1.25+abs(k)*.47);
-      text(ch,x+dx,y+dy,size*(1-.66*t),color,4);
-    }
     ctx.globalAlpha = clamp((1.25-age)*4);
     const pop = reduced.matches ? 1 : 1+.26*sin(PI*clamp(age/.36));
     const baseline = y-size*.38*move;
     text("+"+points(bonus),x,baseline,size*pop,"#ffffff",12,"center",true);
-    text(word+" CRACKED",x,baseline+size*.89,max(12,size*.45),color,6,"center",true);
+    text("CRACKED",x,baseline+size*.89,max(12,size*.45),color,6,"center",true);
   }
   ctx.restore();
 }
@@ -894,17 +917,24 @@ function movingKey(kind) {
   const p = floating(kind);
   const x = p.x*w, y = p.y*h;
   const pulse = .5+.5*sin(time*(gold?8:4));
-  const size = min(w*.125,h*.148,unit*86)*(gold ? 1.48 : 1)*(1+pulse*.075);
+  const base = min(w*.125,h*.148,unit*86);
+  const size = (gold ? min(base*1.48,h*(compact ? .12 : .193)) : base)*(1+pulse*.075);
   const color = gold ? "#ffbd00" : "#ff092e";
   dim(x,y,size*.84,size*.86,.92);
   ctx.save();
   if (gold) {
-    const a = game.goldAge;
-    for(let i=0;i<14;i++) {
-      const dist = size*(.43+.28*((i*.33+time*.55)%1));
-      ctx.globalAlpha = .35+.6*abs(cos(i+time*3));
-      text(i%3 ? "." : "+",x+sin(i*4.51+a)*dist,y+cos(i*4.51+a)*dist,size*.18,"#ffe987",6);
+    const left = 1-game.goldAge/game.goldLife;
+    for(let i=0;i<24*left;i++) {
+      const a = tau*i/24;
+      const dist = size*(.56+.07*game.goldPulse);
+      ctx.globalAlpha = .65+.33*abs(cos(i+time*3));
+      text(i%4 ? "·" : "+",x+sin(a)*dist,y-cos(a)*dist,size*.14,"#ffe987",4);
     }
+    const label = game.goldHits ? "SPAM +"+25*min(10,game.goldHits) : "SPAM";
+    const py = y+game.goldSide*size*.78;
+    dim(x,py,size*1.07,size*.27,.9);
+    ctx.globalAlpha = 1;
+    text(label,x,py,max(13,size*.193),"#ffe173",5,"center",true);
   } else {
     ctx.globalAlpha = .22;
     const dx = (game.lane===0 || game.lane===3) ? -1 : 1;
