@@ -1,4 +1,9 @@
 {
+  "hack-the-internet.html": {
+    "game": "Hack The Internet",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
   "afterglow.html": {
     "game": "Afterglow",
     "family": "OpenAI",

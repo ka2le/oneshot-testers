@@ -1,0 +1,1054 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<meta name="theme-color" content="#000000">
+<title>Hack The Internet</title>
+<style>
+  * { box-sizing: border-box }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: #000; color: #5fff99 }
+  canvas { position: absolute; inset: 0; display: block; touch-action: manipulation; cursor: text }
+  body::after {
+    content: ""; pointer-events: none; position: absolute; inset: 0;
+    background: repeating-linear-gradient(transparent 0 2px, #0002 2px 3px);
+  }
+  input, #status { position: absolute; width: 1px; height: 1px; opacity: 0; top: 0; left: 0; padding: 0; border: 0; font-size: 16px }
+</style>
+</head>
+<body>
+<canvas aria-label="Hack The Internet. Type 256 keys before the trace fills. Match the letters in each lock in any order for bonus points. Vary your keys, pause to cool down, avoid the red letter and repeat the gold one."></canvas>
+<input type="text" aria-label="Type to hack" inputmode="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+<div role="status" id="status"></div>
+<script>
+(() => {
+"use strict";
+const screen = document.querySelector("canvas");
+const ctx = screen.getContext("2d", {alpha:false});
+const keyboard = document.querySelector("input");
+const status = document.getElementById("status");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+const mono = 'Consolas, "Liberation Mono", "Courier New", monospace';
+const {sin, cos, PI, floor, min, max, abs, random} = Math;
+const tau = PI * 2;
+const clamp = (n, lo = 0, hi = 1) => max(lo, min(n, hi));
+const rand = (a, b) => a + random() * (b-a);
+const pick = str => str[floor(random()*str.length)];
+const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const hex = "0123456789ABCDEF";
+const glyphs = "01010011001101ABCDEF9@#$%&*+>=?/{}|:;"+letters.toLowerCase()+letters;
+const makeCode = (len, alphabet = hex) => Array.from({length:len}, () => pick(alphabet)).join("");
+let w, h, cx, cy, r, unit, pixel, compact, rain, earth, map, mapInk;
+
+function layer(width, height) {
+  const c = document.createElement("canvas");
+  c.width = Math.ceil(width);
+  c.height = Math.ceil(height);
+  return c.getContext("2d");
+}
+
+// Rough coastlines in longitude, latitude. Rasterize once for cheap globe rotation.
+function makeLand() {
+  const coasts = [
+    // Africa, Madagascar
+    [-17,15,-16,21,-10,28,-6,36,10,37,11,34,20,32,23,33,32,31,36,22,43,12,51,12,49,6,42,-1,39,-6,40,-15,35,-20,35,-25,28,-33,19,-35,16,-29,12,-16,13,-8,9,-2,10,4,5,4,1,6,-8,4,-15,10],
+    [49,-12,50,-16,47,-25,44,-25,43,-19],
+    // Eurasia
+    [-9,36,-9,43,-2,44,-1,47,-5,49,1,50,5,53,9,54,10,58,12,54,19,55,24,57,23,59,30,60,21,61,24,66,18,64,17,59,13,55,11,59,5,58,5,62,15,68,25,71,41,68,40,65,33,66,39,63,45,68,60,69,67,73,71,72,72,67,82,73,105,77,112,73,130,72,142,73,158,70,176,69,190,66,181,64,179,62,166,60,163,56,157,51,156,56,163,62,151,60,140,58,136,54,141,52,140,47,130,42,129,35,126,34,124,40,122,39,119,40,122,37,120,34,122,30,118,24,109,21,106,20,109,12,105,9,101,14,100,8,104,1,102,2,98,8,97,16,95,16,91,22,87,21,81,16,80,10,77,8,72,19,68,23,66,25,58,25,50,30,48,29,53,24,57,26,60,22,55,17,44,12,39,21,35,28,33,30,36,36,30,36,26,39,29,42,25,41,23,37,20,40,15,44,13,45,16,41,17,39,15,38,10,43,7,44,3,43,0,40,-2,37],
+    [-6,50,-4,52,-5,56,-6,58,-3,59,-2,56,0,53,2,52,0,50],
+    [-10,51,-10,54,-7,55,-6,52],[-24,65,-21,66,-14,66,-14,64,-20,63],
+    [12,78,19,80,26,79,18,76],[54,71,58,75,68,77,67,75,57,70],
+    [130,31,130,34,138,36,141,42,141,36,135,33],[140,42,142,46,146,43],
+    [142,46,142,54,144,51,144,46],[120,22,121,25,122,24],[80,10,82,7,80,6],
+    // North America, Arctic islands, Greenland, Caribbean
+    [-168,66,-163,68,-156,71,-144,70,-133,69,-125,70,-116,68,-107,69,-96,68,-85,70,-91,64,-94,60,-87,55,-82,55,-80,51,-77,56,-78,62,-73,63,-68,59,-64,60,-59,54,-56,52,-66,50,-60,47,-65,44,-70,43,-74,40,-76,35,-81,31,-80,25,-83,27,-84,30,-89,29,-95,29,-97,26,-97,21,-94,18,-90,19,-90,21,-87,21,-88,16,-83,15,-83,10,-79,9,-77,9,-78,7,-82,8,-88,13,-97,16,-105,20,-109,25,-114,32,-111,25,-115,28,-118,34,-124,40,-124,48,-131,55,-139,59,-150,61,-162,55,-157,59,-166,61,-161,65],
+    [-82,63,-86,71,-78,73,-62,68,-65,62,-73,65,-72,69,-79,68],
+    [-123,71,-116,76,-100,73,-108,70],[-97,74,-88,81,-69,83,-64,77,-81,75],
+    [-59,48,-56,52,-53,47],[-73,78,-57,82,-34,84,-13,81,-21,76,-21,70,-40,64,-44,60,-51,62,-54,70,-60,76],
+    [-85,22,-80,23,-74,20,-78,20],[-75,19,-71,20,-68,18,-73,18],
+    // South America
+    [-79,8,-72,12,-65,10,-61,10,-52,4,-50,0,-43,-2,-35,-6,-37,-12,-40,-18,-41,-22,-48,-25,-51,-31,-58,-36,-57,-39,-63,-41,-68,-51,-65,-55,-73,-53,-75,-46,-73,-37,-71,-30,-70,-18,-78,-10,-81,-4,-78,1],
+    // Southeast Asian islands, Oceania
+    [95,6,101,3,106,-6,102,-5,98,0],[106,-6,115,-7,114,-9,106,-8],
+    [109,2,116,7,119,4,116,-4,111,-3],[120,1,125,1,122,-1,123,-5,119,-4],
+    [120,18,122,18,124,12,121,14],[122,10,126,11,126,6,124,6],
+    [131,0,138,-2,145,-4,151,-10,144,-8,140,-9,136,-5],
+    [113,-23,115,-20,122,-17,129,-15,132,-11,137,-13,137,-17,141,-18,143,-11,146,-18,153,-26,151,-34,147,-38,141,-38,137,-34,132,-32,124,-33,117,-35,114,-32],
+    [145,-41,149,-41,147,-44],[166,-46,173,-41,174,-42,170,-46],[173,-35,178,-38,175,-41,174,-37],
+    // Antarctica
+    [-180,-90,-180,-78,-155,-76,-120,-74,-90,-73,-63,-63,-59,-65,-66,-73,-40,-78,-15,-71,16,-70,54,-66,80,-68,105,-66,140,-67,164,-71,170,-78,180,-78,180,-90]
+  ]
+  const lakes = [
+    [27,42,30,46,37,46,42,42,34,41],[47,47,51,47,54,42,53,37,49,38],
+    [30,-1,33,1,35,-2,32,-3],[-92,48,-88,49,-84,47,-82,46,-82,43,-87,46]
+  ]
+  const mask = new Uint8Array(720 * 360)
+  function raster(p, value) {
+    for (let row = 0; row < 360; row++) {
+      const lat = row / 2 - 89.75, crossings = []
+      for (let i = 0, j = p.length - 2; i < p.length; j = i, i += 2) {
+        const a = p[i + 1], b = p[j + 1]
+        if ((a > lat) === (b > lat)) continue
+        const lon = p[i] + (p[j] - p[i]) * (lat - a) / (b - a)
+        crossings.push(Math.ceil(2 * lon + 359.5))
+      }
+      crossings.sort((a,b) => a - b)
+      for (let i = 0; i < crossings.length; i += 2) {
+        for (let x = crossings[i]; x < crossings[i + 1]; x++) mask[row * 720 + x % 720] = value
+      }
+    }
+  }
+  for (const p of coasts) raster(p, 1)
+  for (const p of lakes) raster(p, 0)
+  return (lon, lat) => {
+    const row = Math.min(359, Math.max(0, Math.floor(lat * 2 + 180)))
+    const col = (Math.floor(lon * 2 + 360) % 720 + 720) % 720
+    return mask[row * 720 + col] === 1
+  }
+}
+
+
+function createSound() {
+  const silent = { hit() {}, crack() {}, result() {}, mute() {} };
+  let audio, master, noise;
+  try {
+    audio = new (window.AudioContext || window.webkitAudioContext)();
+    master = audio.createGain();
+    master.gain.value = 0.34;
+    master.connect(audio.destination);
+    noise = audio.createBuffer(1, Math.ceil(audio.sampleRate * 0.085), audio.sampleRate);
+    noise.getChannelData(0).set(Float32Array.from({ length: noise.length }, () => Math.random() * 2 - 1));
+  } catch {
+    return silent;
+  }
+
+  let muted = false, lastGold = -1, combo = 0, lastFault = -1;
+  const scale = [659.26, 830.61, 987.77, 1318.51, 1479.98, 1661.22, 1975.53];
+
+  function ready() {
+    if (muted || audio.state === 'closed') return false;
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+    return true;
+  }
+
+  // A filtered mechanical transient and the pitched layers share a soft envelope.
+  function voice(at, type, from, to, duration, level) {
+    const env = audio.createGain();
+    env.gain.setValueAtTime(0, at);
+    env.gain.linearRampToValueAtTime(level, at + 0.0015);
+    env.gain.exponentialRampToValueAtTime(0.0001, at + duration);
+    env.connect(master);
+    let source;
+    if (type === 'click') {
+      source = audio.createBufferSource();
+      source.buffer = noise;
+      const filter = audio.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = from;
+      filter.Q.value = 1.4;
+      source.connect(filter).connect(env);
+    } else {
+      source = audio.createOscillator();
+      source.type = type;
+      source.frequency.setValueAtTime(from, at);
+      source.frequency.exponentialRampToValueAtTime(to, at + duration);
+      source.connect(env);
+    }
+    source.start(at);
+    source.stop(at + duration + 0.002);
+  }
+
+  return {
+    hit(kind, heat, index) {
+      if (!ready()) return;
+      const t = audio.currentTime;
+      voice(t, 'click', 2900 + Math.random() * 900 + heat * 600, 0, 0.024, 0.27);
+      voice(t, 'triangle', 470 + heat * 200, 125, 0.036, 0.12);
+      if (kind === 'red') {
+        if (t - lastFault < 0.075) return;
+        lastFault = t;
+        voice(t, 'sawtooth', 154, 52, 0.18, 0.13);
+        voice(t + 0.034, 'square', 327, 83, 0.085, 0.052);
+        voice(t + 0.065, 'click', 1100, 0, 0.06, 0.32);
+      } else if (kind === 'gold') {
+        combo = t - lastGold < 0.55 ? (combo + 1) % scale.length : 0;
+        lastGold = t;
+        const f = scale[combo];
+        voice(t, 'sine', f, f, 0.21, 0.115);
+        voice(t + 0.012, 'sine', f * 1.5, f * 1.5, 0.14, 0.04);
+      } else if (index % 4 === 1) {
+        const f = scale[1 + Math.floor(index / 4) % 3];
+        voice(t, 'sine', f, f, 0.072, 0.044 + heat * 0.02);
+      }
+    },
+    crack(side) {
+      if (!ready()) return;
+      const t = audio.currentTime;
+      voice(t, 'click', 4200, 0, .08, .38);
+      voice(t, 'triangle', 190, 48, .24, .24);
+      for (let i=0; i<4; i++) {
+        const f = scale[side+i];
+        voice(t+.037*i, 'sine', f, f, .32, .145);
+      }
+    },
+    result(won) {
+      if (!ready()) return;
+      const t = audio.currentTime;
+      if (won) {
+        voice(t, 'sine', 164.81, 164.81, 0.95, 0.21);
+        scale.slice(0, 4).forEach((f, i) => voice(t + i * 0.075, 'triangle', f, f, 0.58, 0.15));
+      } else {
+        voice(t, 'click', 850, 0, 0.08, 0.44);
+        voice(t, 'triangle', 230, 36, 0.72, 0.31);
+        voice(t + 0.11, 'sawtooth', 123, 32, 0.52, 0.095);
+      }
+    },
+    mute(toggle) {
+      muted = toggle;
+      master.gain.setTargetAtTime(muted ? 0 : 0.34, audio.currentTime, 0.008);
+    }
+  };
+}
+
+
+const target = 256;
+const bars = 4;
+const bestKey = "hack-the-internet.best";
+const game = {
+  phase:"idle", count:0, heat:0, rest:0, recent:[], streak:0,
+  score:0, best:0, cracked:0, locks:[], payout:0,
+  red:"X", redAge:1.55, redLife:7, lane:0, gold:"", goldAge:0, goldIn:0,
+  order:[0,1,2,3], shake:0, boost:0, flash:0, flashColor:"", endAge:0
+};
+try { game.best = Number(localStorage.getItem(bestKey)) || 0; } catch {}
+let time = 0, spin = 0, sound, strikes = [], sparks = [];
+const channels = [
+  ["tty0", "init", "socket", "alloc", "uplink", "route"],
+  ["net", "syn", "node", "recv", "relay", "bind"],
+  ["io", "page", "stack", "fork", "write", "link"],
+  ["sys", "exec", "pipe", "data", "read", "port"]
+];
+function line(i) {
+  return pick(["+ ", "> ", "$ ",": "]) + pick(channels[i]) + " " + pick(["0x","::","/"]) + makeCode(pick([4,6,8]));
+}
+const logs = channels.map((_,i) => Array.from({length:4}, () => line(i)));
+
+const words = [
+  "NODE","PORT","CORE","GATE","DISK","LINK","HOST","ROOT",
+  "VAULT","RELAY","PROXY","CACHE","TOKEN","NEXUS","PATCH","SHELL",
+  "CIPHER","KERNEL","SIGNAL","UPLINK","ROUTER","PACKET","MIRROR","SOCKET",
+  "GATEWAY","ARCHIVE","NETWORK","SANDBOX","MAINNET","CLUSTER"
+];
+const lockColors = ["#54faff","#c99aff"];
+const points = n => n.toLocaleString("en-US");
+
+function nextLock(side) {
+  const available = words.filter(word => !word.includes(game.red)
+    && !game.locks.some(lock => lock.word===word));
+  const word = pick(available);
+  return {side, word, remaining:[...word], bonus:500*(word.length-3), wear:0, age:-1, pulse:0};
+}
+
+function lockPosition(side) {
+  const t = reduced.matches ? 0 : time;
+  const margin = compact ? .235 : .164;
+  return {
+    x:(side ? 1-margin : margin) + (compact ? .011 : .027)*sin(.7*t+side*2),
+    y:.5 + .017*cos(.83*t+side*3)
+  };
+}
+
+function scoreKey(key,kind) {
+  if (kind==="red") return;
+  game.score += kind==="gold" ? 25 : 10;
+  for (const lock of game.locks) {
+    if (lock.age>=0) continue;
+    let index = lock.remaining.indexOf(key);
+    // Free typing wears a lock down even if none of its letters are hit.
+    if (index<0) {
+      if (++lock.wear < 6) continue;
+      lock.wear = 0;
+      index = lock.remaining.findIndex(Boolean);
+    }
+    lock.remaining[index] = "";
+    lock.pulse = 1;
+    const broken = !lock.remaining.some(Boolean);
+    const pos = lockPosition(lock.side);
+    const color = lockColors[lock.side];
+    if (!broken) pos.x += (index-(lock.word.length-1)/2)*lockSize()*.7/w;
+    for (let i=0; i<(broken ? 40 : 5); i++) {
+      const a = rand(0,tau), v = broken ? rand(.2,1.15) : rand(.06,.22);
+      sparks.push({...pos,dx:v*cos(a),dy:v*sin(a),key:pick(lock.word+"[]/\\!"),age:0,
+        life:broken ? rand(.44,1.1) : .32,color});
+    }
+    if (!broken) continue;
+    lock.age = 0;
+    game.score += lock.bonus;
+    game.cracked++;
+    game.payout = 1;
+    game.shake = 8;
+    game.flash = .36;
+    game.flashColor = color;
+    sound.crack(lock.side);
+    status.textContent = lock.word+" cracked. Plus "+lock.bonus+". Score "+game.score;
+  }
+}
+
+function reorder() {
+  // Change the starting point only when every meter is empty.
+  for (let i=0; i<bars-1; ++i) {
+    const j = floor(rand(i === 0 ? 1 : i,bars));
+    [game.order[i],game.order[j]] = [game.order[j],game.order[i]];
+  }
+}
+function start(firstKey) {
+  if (game.phase === "idle") spin = .3*sin(spin*1.6);
+  if (game.phase !== "idle") {
+    game.red = pick(letters.replace(firstKey,""));
+    game.redAge = rand(1,2);
+    reorder();
+  }
+  Object.assign(game, {phase:"live", count:0, heat:0, streak:0, recent:[], rest:0,
+    score:0, cracked:0, locks:[], payout:0,
+    gold:"", goldIn:rand(8,12), endAge:0, boost:0, flash:0});
+  for (let i=0;i<2;i++) game.locks.push(nextLock(i));
+  strikes = [];
+  sparks = [];
+  status.textContent = "Avoid " + game.red;
+}
+
+function finish(won) {
+  game.phase = won ? "won" : "lost";
+  game.endAge = 0;
+  game.shake = won ? 7 : 18;
+  game.flash = 1;
+  game.flashColor = won ? "#00ff88" : "#ff1537";
+  game.recent.length = 0;
+  if (game.score>game.best) {
+    game.best = game.score;
+    try { localStorage.setItem(bestKey,String(game.best)); } catch {}
+  }
+  sound.result(won);
+  status.textContent = (won ? "Access granted" : "Traced") + ". Score "+game.score+". "+game.cracked+" locks cracked. Type again to reconnect.";
+}
+
+// Both the immediate run and the distribution of the last 18 keys matter.
+function traceCost(key) {
+  const history = game.recent;
+  game.streak = history.at(-1) === key ? game.streak + 1 : 0;
+  history.push(key);
+  if (history.length > 18) history.shift();
+  const distinct = new Set(history).size;
+  const variety = distinct / min(11, history.length);
+  const penalty = clamp(1-variety) ** 2 * min(1,history.length/7);
+  return 0.0058 + 0.033 * penalty + 0.007 * min(5, game.streak);
+}
+
+function strike(key, auto) {
+  if (game.phase !== "live") {
+    if (auto || (game.phase !== "idle" && game.endAge < 1.15)) return;
+    start(key);
+  }
+  sound ??= createSound();
+  const kind = key === game.gold ? "gold" : key === game.red ? "red" : "normal";
+  let cost;
+  if (kind === "gold") {
+    cost = -0.115;
+    game.recent.length = game.streak = 0;
+  } else {
+    cost = traceCost(key) + (kind === "red" ? 0.23 : 0);
+  }
+  const wasHot = game.heat > 0;
+  game.heat = clamp(game.heat + cost);
+  if (wasHot && !game.heat) reorder();
+  game.rest = 0;
+  game.count++;
+  game.boost = min(1,game.boost + .22);
+  game.shake = max(game.shake,kind === "red" ? 13 : kind === "gold" ? 4 : 1 + game.heat*2.7);
+  const color = kind === "gold" ? "#ffdc47" : kind === "red" ? "#ff2542" : pick(["#85ffbd","#3fff74","#63fff1","#e4fff5"]);
+  const angle = game.count*2.4+rand(-.18,.18), reach = r*rand(.17,.48);
+  const p = kind === "normal"
+    ? {x:.5+reach*cos(angle)/w, y:.5+reach*sin(angle)/h}
+    : floating(kind);
+  if (kind !== "normal") {
+    game.flash = kind === "red" ? .86 : .42;
+    game.flashColor = color;
+  }
+  strikes.push({key:key === " " ? "_" : key, kind, color, ...p, a:angle, size:rand(.62,1.08), age:0});
+  for (let i=0; i<(kind === "normal" ? 9 : 34); i++) {
+    const a = rand(0,tau), v = rand(.16,1.05);
+    sparks.push({...p, dx:v*cos(a), dy:v*sin(a), key:pick(glyphs), age:0, life:rand(.22,.85), color});
+  }
+  const n = game.count%bars;
+  logs[n].shift();
+  logs[n].push(line(n));
+  sound.hit(kind,game.heat,game.count);
+  scoreKey(key,kind);
+  if (game.heat >= 1) finish(false);
+  else if (game.count === target) finish(true);
+}
+
+function update(dt) {
+  const g = game;
+  time += dt;
+  g.shake *= Math.exp(-13*dt);
+  g.flash *= Math.exp(-6*dt);
+  g.boost *= Math.exp(-1.3*dt);
+  g.payout = max(0,g.payout-dt*1.6);
+  spin += dt*(.041 + g.boost*.14) * (reduced.matches ? .12 : 1);
+  for (const items of [strikes,sparks]) {
+    for (let i=items.length-1;i>=0;i--) {
+      const x = items[i];
+      x.age += dt;
+      if (x.age >= (x.life || .72)) items.splice(i,1);
+    }
+  }
+  if (g.phase === "lost" || g.phase === "won") {
+    g.endAge += dt;
+    return;
+  }
+  g.redAge += dt;
+  if (g.redAge >= g.redLife) {
+    g.lane = (g.lane + (g.gold ? 2 : 1))%4;
+    g.redAge = 0;
+    g.redLife = rand(5.6,8.4);
+    // Never ask the player to hit a dangerous letter to finish a lock.
+    const needed = g.locks.flatMap(l => l.remaining);
+    g.red = pick([...letters].filter(k => k!==g.gold && k!==g.red && !needed.includes(k)));
+    status.textContent = "Avoid " + g.red + (g.gold ? ". Repeat " + g.gold : "");
+  }
+  if (g.phase === "idle") return;
+  for (const lock of g.locks) {
+    lock.pulse = max(0,lock.pulse-dt*4);
+    if (lock.age<0) continue;
+    lock.age += dt;
+    if (lock.age>=1.25) g.locks[lock.side] = nextLock(lock.side);
+  }
+  g.rest += dt;
+  if (g.rest > .5 && g.heat > 0) {
+    g.heat = max(0,g.heat - dt * min(.225,.08 + (g.rest-.5)*.11));
+    if (g.heat === 0) reorder();
+  }
+  if (g.rest > 1.15) g.recent.length = g.streak = 0;
+  if (g.gold) {
+    g.goldAge += dt;
+    if (g.goldAge >= 2.75) {
+      g.gold = "";
+      g.goldIn = rand(12,19);
+      status.textContent = "Avoid " + g.red;
+    }
+  } else if (g.rest < .85 && (g.goldIn -= dt) <= 0) {
+    g.gold = pick(letters.replace(g.red,""));
+    g.goldAge = 0;
+    g.goldSide = floating("red").y < .5 ? 1 : -1;
+    status.textContent = "Repeat " + g.gold + ". Avoid " + g.red;
+  }
+}
+
+function floating(kind) {
+  const t = game.redAge/game.redLife;
+  const side = game.lane%2 === 0 ? -1 : 1;
+  const forward = game.lane === 0 || game.lane === 3;
+  if (kind === "red") return {
+    x:.08+.84*(forward ? t : 1-t),
+    y:.5 + side*(.148 + .133*sin(PI*t)**7 + .008*sin(3*tau*t))
+  };
+  const f = game.goldAge/2.75;
+  return {x:.4+.2*f, y:.5+game.goldSide*(.17+.035*sin(tau*f))};
+}
+
+// Cache glyphs once. All of the moving text in the rain and the map uses these sheets.
+function atlas(chars, colors, size, weight = "bold") {
+  const cell = Math.ceil(1.3*size);
+  const a = layer(cell*chars.length,cell*colors.length);
+  a.font = weight+" "+size+"px "+mono;
+  a.textAlign = "center";
+  a.textBaseline = "middle";
+  colors.forEach((c,j) => {
+    a.fillStyle = c;
+    for (let i=0;i<chars.length;i++) a.fillText(chars[i], (i+.5)*cell,(j+.53)*cell);
+  });
+  return function draw(c,i,j,x,y,s) {
+    c.drawImage(a.canvas,cell*i,cell*j,cell,cell,x-s*.65,y-s*.65,s*1.3,s*1.3);
+  };
+}
+
+const rainChars = glyphs + "ｱｲｳｴｵｶｷｸｹｺｻｼｽｾｿﾀﾁﾂﾃﾄﾅﾆﾇﾈﾉﾊﾋﾌﾎﾏﾐﾑﾒﾓﾔﾕﾖﾗﾘﾙﾚﾛﾜﾝ";
+const ink = atlas(rainChars,["#00ce51","#28ff71","#95ffc0","#e7fff5","#14dcb0","#79fff1"],32,"normal");
+const shine = layer(96,96);
+const halo = shine.createRadialGradient(48,48,0,48,48,48);
+halo.addColorStop(0,"#96ffd7c0");
+halo.addColorStop(.14,"#43ffa482");
+halo.addColorStop(.36,"#11ff7e33");
+halo.addColorStop(1,"#00ce5100");
+shine.fillStyle = halo;
+shine.fillRect(0,0,96,96);
+function glow(c,x,y,width,height = width) {
+  c.drawImage(shine.canvas,x-width/2,y-height/2,width,height);
+}
+
+// Each strip moves independently. Only its head and a few symbols mutate.
+function stream(x, far) {
+  const size = far ? rand(9,15)*unit : rand(15,24)*unit;
+  const count = floor(rand(8,far ? 36 : 24));
+  const strip = layer(size*1.5,size*(count+1));
+  const cyan = random()<.18;
+  function paint(row) {
+    const y = (count-row)*size;
+    strip.clearRect(0,y-size/2,size*1.5,size);
+    strip.globalAlpha = (1-row/count)**1.37;
+    const j = cyan ? (row ? 4 : 5) : (row>3 ? 0 : row>1 ? 1 : row ? 2 : 3);
+    ink(strip,floor(random()*rainChars.length),j,.75*size,y,size);
+  }
+  for(let i=0;i<count;i++) paint(i);
+  return {x, y:rand(-size*count,h), size, height:count*size, count, strip, paint,
+    speed:rand(2,7)*size, alpha:far ? rand(.1,.34) : rand(.37,.95)};
+}
+function makeRain() {
+  rain = [];
+  for (let step of [14,22]) {
+    for (let x=rand(0,step*unit); x<w; x+=step*unit) rain.push(stream(x,step===14));
+  }
+}
+
+function drawRain(dt) {
+  const motion = reduced.matches ? .08 : 1 + game.boost*1.8;
+  ctx.save();
+  for (const s of rain) {
+    const prev = floor(s.y/s.size);
+    s.y += dt*s.speed*motion;
+    if (s.y > h+s.height) s.y = -rand(0,h*.36);
+    if (s.y<0) continue;
+    if (prev!==floor(s.y/s.size)) {
+      s.paint(0);
+      s.paint(floor(random()*s.count));
+    }
+    const a = s.alpha*(.42+.58*clamp((abs(s.x-cx)-r*.4)/r));
+    ctx.globalAlpha = a;
+    if (a>.34) glow(ctx,s.x,s.y,s.size*2.3);
+    ctx.drawImage(s.strip.canvas,s.x-.75*s.size,s.y-s.height);
+  }
+  ctx.restore();
+}
+
+const isLand = makeLand();
+const mapChars = ".:01+=7*XY%#@8$&";
+// Stamp precolored character pixels into one buffer instead of submitting
+// thousands of draw calls per frame. Keep the brighter ink at the poles.
+function planetFont(size) {
+  const colors = ["#006037","#009653","#00bd53","#00e15c","#33ff7e","#76ffae","#bcffce","#e6ffec"];
+  const cell = Math.ceil(1.3*size);
+  const a = layer(cell*mapChars.length,cell*colors.length);
+  const font = atlas(mapChars,colors,size);
+  for (let i=0; i<mapChars.length; i++) {
+    for (let j=0;j<colors.length;j++) font(a,i,j,(i+.5)*cell,(j+.5)*cell,cell/1.3);
+  }
+  const glyphs = new Uint32Array(a.getImageData(0,0,a.canvas.width,a.canvas.height).data.buffer);
+  const image = new Uint32Array(map.data.buffer);
+  const stride = map.width, origin = floor((map.width-cell)/2);
+  return (i,j,x,y) => {
+    let dst = (Math.round(y)+origin)*stride+Math.round(x)+origin;
+    let src = (j*a.canvas.width+i)*cell;
+    for (let row=0; row<cell; row++) {
+      for (let col=0; col<cell; col++) {
+        const color = glyphs[src+col];
+        if (color>image[dst+col]) image[dst+col] = color;
+      }
+      src+=a.canvas.width;
+      dst+=stride;
+    }
+  };
+}
+const rad = PI/180;
+const verts = [];
+// Place the letters on a sphere with more columns at the equator.
+for (let lat=-89; lat<90; lat+=1.82) {
+  const cr = cos(lat*rad), y = sin(lat*rad), n = Math.round(cr*285);
+  for (let i=0;i<n;i++) {
+    const lon = i*360/n-180;
+    const land = isLand(lon,lat);
+    const nearLine = abs(lon/15 - Math.round(lon/15)) < .045 || abs(lat/15-Math.round(lat/15)) < .055;
+    if (!land && !nearLine && random()>.17) continue;
+    const char = land ? floor(rand(2,mapChars.length)) : Number(nearLine);
+    verts.push({x:cr*sin(lon*rad), y, z:cr*cos(lon*rad), char, lum:rand(-1.6,1.9), phase:rand(0,tau)});
+  }
+}
+const tilt = .25;
+const ct = cos(tilt), st = sin(tilt);
+const hubs = [
+  [-74,41],[-122,38],[-46,-24],[0,51],[31,30],[37,-1],[18,-34],[73,19],[104,1],
+  [139,36],[151,-34],[-99,19],[-21,64],[37,56],[116,40],[3,6],[28,41],[-58,-35],[-79,9],[-157,21]
+].map(([lon,lat]) => [cos(lat*rad)*sin(lon*rad),sin(lat*rad),cos(lat*rad)*cos(lon*rad)]);
+const links = [[3,0],[0,2],[3,13],[15,2],[5,7],[7,14],[7,8],[6,5],[16,7],[4,15],
+  [3,15],[13,9],[9,8],[9,10],[8,10],[10,6],[12,3],[4,6],[15,5],[9,1],[0,11],[1,11],
+  [2,17],[2,18],[0,18],[11,18],[12,0],[1,19],[9,19],[19,10],[14,13],[16,3]];
+
+let lastEarth = -1;
+function drawEarth() {
+  const scale = earth.canvas.width/2.88;
+  if (time-lastEarth >= (game.boost>.12 ? .034 : .062) || lastEarth<0) {
+    lastEarth = time;
+    const c = earth;
+    const angle = game.phase === "idle" ? .32 + .3*sin(spin*1.6) : spin + .32;
+    const ca = cos(angle), sa = sin(angle);
+    const mid = c.canvas.width/2;
+    c.setTransform(1,0,0,1,mid,mid);
+    map.data.fill(0);
+    const shade = c.createRadialGradient(0,0,scale*.17,0,0,scale*1.17);
+    shade.addColorStop(0,"#000904f9");
+    shade.addColorStop(.82,"#001308eb");
+    shade.addColorStop(.851,"#004d2288");
+    shade.addColorStop(.86,"#00ed5a28");
+    shade.addColorStop(1,"#00e25300");
+
+    for (const v of verts) {
+      const depth = v.x*sa + v.z*ca, z = ct*depth+st*v.y;
+      if (z<0) continue;
+      const x = (v.x*ca - v.z*sa)*scale, y = (depth*st - v.y*ct)*scale;
+      let id = v.char;
+      const pulse = sin(time*2.5+v.phase);
+      const edge = z<.12;
+      if (pulse>.94 && id>1) id = 2 + floor(v.phase*2);
+      const shade = id>1 ? clamp(floor(2.6+z*1.7+v.lum+pulse+game.boost),0,7) : id;
+      mapInk(id,edge ? max(0,shade-1) : shade,x,y);
+    }
+    c.putImageData(map,0,0);
+    c.globalCompositeOperation = "destination-over";
+    c.fillStyle = shade;
+    c.fillRect(-mid,-mid,2*mid,2*mid);
+    // Packet routes in front of the visible hemisphere, dotted with ASCII stops.
+    const nodes = hubs.map(([x,y,z]) => {
+      const d = x*sa+z*ca;
+      return [(x*ca-z*sa)*scale,(d*st-y*ct)*scale,ct*d+st*y];
+    });
+    c.globalCompositeOperation = "lighter";
+    links.forEach(([a,b],i) => {
+      const [x,y,z] = nodes[a], [u,v,q] = nodes[b];
+      if (min(z,q)<-.38 || max(z,q)<0) return;
+      const dx = u-x, dy = v-y, dir = (x*v-y*u)>0 ? 1 : -1;
+      const bend = (.24+.085*(i%4))*dir;
+      const pulse = (time*(.17+.03*(i%6))+i*.184)%1;
+      const n = Math.ceil(Math.hypot(dx,dy)/scale*93);
+      for (let k=0;k<=n;k++) {
+        const f = k/n;
+        const t = 4*f*(1-f);
+        const px = x+dx*f+dy*bend*t, py = y+dy*f-dx*bend*t;
+        if (z+(q-z)*f<0 && px*px+py*py < scale*scale) continue;
+        const l = clamp(1-abs(pulse-f)*6);
+        c.globalAlpha = .5+.5*l;
+        const dot = max(1,scale*(.0038+l*.0023));
+        c.fillStyle = l>.45 ? "#aaffd8" : "#10ea8d";
+        c.fillRect(px,py,dot,dot);
+        if (k===Math.round(pulse*n)) glow(c,px,py,scale*.072);
+      }
+    });
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    c.font = "bold "+(scale*.057)+"px "+mono;
+    nodes.forEach(([x,y,z],i) => {
+      if (z<0) return;
+      const p = .5+.5*sin(time*2+i);
+      c.globalAlpha = .86;
+      glow(c,x,y,scale*(.12+p*.09));
+      glow(c,x,y,scale*.17,scale*.015);
+      c.fillStyle = "#e3ffff";
+      c.fillText("+",x,y);
+    });
+    c.globalAlpha = 1;
+    c.globalCompositeOperation = "source-over";
+  }
+  const len = r*2.88;
+  ctx.drawImage(earth.canvas,cx-len/2,cy-len/2,len,len);
+}
+
+// Seven-row terminal lettering. Split the rows into displaced scan bands on impact.
+const alphabet = {
+  A:[14,27,27,31,27,27,27], C:[15,24,24,24,24,24,15], D:[30,27,27,27,27,27,30],
+  E:[31,24,24,30,24,24,31], G:[15,24,24,27,27,27,15], H:[27,27,27,31,27,27,27],
+  I:[15,6,6,6,6,6,15], K:[27,27,30,28,30,27,27], N:[17,25,29,31,23,19,17],
+  R:[30,27,27,30,28,30,27], S:[15,24,24,14,3,3,30], T:[63,12,12,12,12,12,12]
+};
+function banner(text, red) {
+  const size = 14;
+  const widths = {" ":2,I:4,T:6};
+  const length = Array.from(text,ch => (widths[ch] ?? 5)+1).reduce((a,b)=>a+b)-1;
+  const c = layer(length*size,7*size);
+  const grad = c.createLinearGradient(0,0,0,c.canvas.height);
+  grad.addColorStop(0,red ? "#fff0de" : "#f1fff8");
+  grad.addColorStop(.58,red ? "#ff5864" : "#a2ffbd");
+  grad.addColorStop(1,red ? "#ff052c" : "#28ff78");
+  c.fillStyle = grad;
+  let col = 0;
+  for (const ch of text) {
+    if (ch===" ") { col+=3; continue; }
+    const width = widths[ch] ?? 5;
+    alphabet[ch].forEach((bits,y) => {
+      for(let x=0;x<width;x++) {
+        if (bits & (1<<(width-x-1))) c.fillRect((col+x)*size,y*size,size,size);
+      }
+    });
+    col += width+1;
+  }
+  c.globalCompositeOperation = "source-atop";
+  c.fillStyle = "#0002";
+  for(let y=0;y<c.canvas.height;y+=4) c.fillRect(0,y,c.canvas.width,1);
+  return c.canvas;
+}
+const names = {idle:"HACK THE INTERNET", won:"ACCESS GRANTED", lost:"TRACED"};
+const banners = Object.fromEntries(Object.entries(names).map(([id,name]) => [id,banner(name,id==="lost")]));
+
+function text(str,x,y,size,color,blur=0,align="center",bold=false) {
+  ctx.textBaseline = "middle";
+  ctx.textAlign = align;
+  ctx.font = (bold ? "bold " : "")+size+"px "+mono;
+  ctx.fillStyle = color;
+  ctx.shadowBlur = blur*pixel;
+  ctx.shadowColor = color;
+  ctx.fillText(str,x,y);
+  ctx.shadowBlur = 0;
+}
+function dim(x,y,width,height,opacity) {
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.scale(width,height);
+  const grad = ctx.createRadialGradient(0,0,0,0,0,1);
+  grad.addColorStop(0,"#000");
+  grad.addColorStop(.6,"#000e");
+  grad.addColorStop(1,"#0000");
+  ctx.globalAlpha = opacity;
+  ctx.fillStyle = grad;
+  ctx.fillRect(-1,-1,2,2);
+  ctx.restore();
+}
+
+function headline() {
+  const phase = game.phase, art = banners[phase];
+  const idle = phase==="idle", red = phase==="lost";
+  const length = min(w*(compact ? .92 : .685),h*1.28) * art.width/banners.idle.width;
+  const height = length*art.height/art.width*1.22;
+  const x = cx-length/2, y = cy-height*.74;
+  const glowColor = red ? "#ff112b" : "#00ff67";
+  const promptSize = clamp(height*.235,14,26);
+  const baseline = y+height+max(promptSize*1.6,height*.51);
+  dim(cx,cy,length*.81,max(68,height*1.85),.92);
+  ctx.save();
+  ctx.shadowBlur = 17*unit*pixel;
+  ctx.shadowColor = glowColor+"aa";
+  ctx.globalAlpha = .58;
+  ctx.drawImage(art,x,y+height*.05,length,height);
+  ctx.globalAlpha = 1;
+  ctx.shadowBlur = 0;
+  const glitch = !reduced.matches && ((!idle && game.endAge<.38) || (time+.09)%3.7 < .13);
+  let row=0;
+  while (row<art.height) {
+    const n = min(art.height-row,glitch ? floor(rand(2,18)) : 49);
+    const offset = (glitch && random()<.45 ? rand(-.16,.16) : 0)*height;
+    ctx.drawImage(art,0,row,art.width,n,x+offset,y+height*row/art.height,length,height*n/art.height);
+    row+=n;
+  }
+  ctx.restore();
+
+  if (!idle && game.endAge<1.15) return;
+  const tap = navigator.maxTouchPoints && matchMedia("(pointer:coarse)").matches && document.activeElement!==keyboard;
+  const action = tap ? "tap" : "type";
+  const cmd = idle ? "> "+action+" to connect" : "> "+game.count+"/"+target+"  "+action+(red ? " to retry" : " again");
+  dim(cx,baseline,promptSize*cmd.length*.47,promptSize*1.85,.85);
+  text(cmd,cx-promptSize*.36,baseline,promptSize,red ? "#ffb2b5" : "#a8ffcb",6);
+  if (time%1.1<.76) {
+    const cursor = cx+ctx.measureText(cmd).width*.5+promptSize*.23;
+    ctx.fillStyle = glowColor;
+    ctx.fillRect(cursor,baseline-promptSize*.52,promptSize*.52,promptSize);
+  }
+}
+
+// Draw a pair of matching strips once per color change. Reveal the glowing
+// pipes over the dim ones one character at a time.
+let meterArt;
+function meterStrips(hue,size,step,count) {
+  const width = count*step;
+  const empty = layer((width+2*size)*pixel,size*2*pixel);
+  const lit = layer(empty.canvas.width,empty.canvas.height);
+  for (const c of [empty,lit]) {
+    c.scale(pixel,pixel);
+    c.fillStyle = c.shadowColor = hue;
+    c.textAlign = "center";
+    c.textBaseline = "middle";
+    if (c===empty) {
+      c.font = size+"px "+mono;
+      c.shadowBlur = 6*pixel;
+      c.fillText("[",size*.64,size);
+      c.fillText("]",width+size*1.36,size);
+      c.globalAlpha = .29;
+    }
+    c.font = "bold "+size*.94+"px "+mono;
+    c.shadowBlur = c===lit ? 10*pixel : 0;
+    for (let j=0;j<count;j++) c.fillText("|",size+(j+.5)*step,size);
+  }
+  return {hue, empty:empty.canvas, lit:lit.canvas};
+}
+
+function meters() {
+  const heat = game.phase==="idle" ? .166+.032*sin(time*1.6) : game.heat;
+  const hue = heat<.36 ? "#32ff68" : heat<.59 ? "#ffe838" : heat<.8 ? "#ff8c17" : "#ff263f";
+  const t = reduced.matches ? 0 : time;
+  const size = min(w*(compact ? .047 : .021),h*.042,38);
+  const count = compact ? 14 : 19;
+  const step = size*.337;
+  const width = step*count;
+  if (meterArt?.hue!==hue) meterArt = meterStrips(hue,size,step,count);
+  const {empty,lit} = meterArt;
+  for (let i=0;i<bars;i++) {
+    const east = i%2, lower = i>1;
+    const fx = (compact ? [.245,.748,.25,.755] : [.154,.857,.183,.82])[i];
+    const fy = (compact ? [.115,.17,.822,.881] : [.212,.251,.754,.788])[i];
+    const x = w*(fx+(compact ? .027 : .04)*sin(.49*t+i*3.86));
+    const y = h*(fy+.029*cos(.63*t+i*4.6));
+    const amount = clamp(heat*bars-game.order.indexOf(i));
+    if (!compact && w>720 && h>430) {
+      const px = floor(clamp(unit*13,12,17));
+      const left = clamp(x-width*.49 + sin(t*.43+i)*size,5,w-10*px);
+      const base = lower ? y+size*1.06 : y-size*1.04-3*px*1.18;
+      dim(left+px*4.4,base+px*1.6,px*8,px*3.4,.74);
+      logs[i].forEach((l,j) => {
+        const color = j===3 ? (east ? "#48dfba" : "#58ed8c") : (east ? "#229571" : "#25a75e");
+        text(l,left,base+j*px*1.18,px,color,0,"left");
+      });
+    }
+    dim(x,y,width*.91,size*1.5,.9);
+    const left = Math.round((x-width/2-size)*pixel)/pixel;
+    const top = Math.round((y-size)*pixel)/pixel;
+    ctx.drawImage(empty,left,top,empty.width/pixel,empty.height/pixel);
+    if (amount>0) {
+      const length = size+max(1,floor(count*amount))*step;
+      ctx.drawImage(lit,0,0,length*pixel,lit.height,left,top,length,lit.height/pixel);
+    }
+  }
+}
+
+function lockSize() {
+  return min(w*(compact ? .059 : .032),h*.058,52);
+}
+
+function drawLock(lock) {
+  const {side,remaining,word,age,bonus,pulse} = lock;
+  const p = lockPosition(side);
+  const x = p.x*w, y = p.y*h, size = lockSize();
+  const color = lockColors[side];
+  const step = size*.7, half = step*(word.length+1)/2;
+  dim(x,y,half*1.72,size*2.35,.96);
+  ctx.save();
+  if (age<0) {
+    text("╭──╮",x,y-size*.81,size*.68,color,5);
+    text("[",x-half,y,size,color,9);
+    text("]",x+half,y,size,color,9);
+    for (let i=0;i<word.length;i++) {
+      const left = x+(i-(word.length-1)/2)*step;
+      if (remaining[i]) {
+        text(word[i],left,y,size*(1+pulse*.06),pulse>.6 ? "#fff" : color,6,"center",true);
+      } else {
+        ctx.globalAlpha = .44;
+        text("_",left,y,size,color);
+        ctx.globalAlpha = 1;
+      }
+    }
+    text("+"+points(bonus),x,y+size*.87,max(13,size*.49),color,4);
+  } else {
+    // Break the brackets apart and send the scrambled word flying with them.
+    const t = clamp(age/.62), move = reduced.matches ? 0 : 1-(1-t)**3;
+    ctx.globalAlpha = 1-t;
+    for (const [i,ch] of [...("["+word+"]")].entries()) {
+      const k = i-(word.length+1)/2;
+      const dx = k*step*(1+move*.9);
+      const dy = size*move*(i%2 ? -1 : 1)*(1.25+abs(k)*.47);
+      text(ch,x+dx,y+dy,size*(1-.66*t),color,4);
+    }
+    ctx.globalAlpha = clamp((1.25-age)*4);
+    const pop = reduced.matches ? 1 : 1+.26*sin(PI*clamp(age/.36));
+    const baseline = y-size*.38*move;
+    text("+"+points(bonus),x,baseline,size*pop,"#ffffff",12,"center",true);
+    text(word+" CRACKED",x,baseline+size*.89,max(12,size*.45),color,6,"center",true);
+  }
+  ctx.restore();
+}
+
+function scoreboard() {
+  const end = game.phase!=="live";
+  const size = min(w*.076,h*.051,52);
+  const y = compact ? h*.043 : h*.071;
+  const tally = points(game.score);
+  dim(cx,y,size*6,size*1.38,.93);
+  const shift = size*1.12;
+  text("SCORE",cx+shift-size*(.3*tally.length+.44),y,size*.51,"#6bffb0",4,"right");
+  text(tally,cx+shift,y,size*(1+.09*game.payout),"#edfff6",6+game.payout*14,"center",true);
+  if (end) {
+    const summary = game.cracked+" CRACKED   BEST "+points(game.best);
+    const px = min(w*.048,max(13,size*.6));
+    dim(cx,h*.67,px*11,px*1.8,.92);
+    text(summary,cx,h*.67,px,"#97ffbd",5);
+  }
+}
+
+function movingKey(kind) {
+  const gold = kind==="gold", key = game[kind];
+  if (!key) return;
+  const p = floating(kind);
+  const x = p.x*w, y = p.y*h;
+  const pulse = .5+.5*sin(time*(gold?8:4));
+  const size = min(w*.125,h*.148,unit*86)*(gold ? 1.48 : 1)*(1+pulse*.075);
+  const color = gold ? "#ffbd00" : "#ff092e";
+  dim(x,y,size*.84,size*.86,.92);
+  ctx.save();
+  if (gold) {
+    const a = game.goldAge;
+    for(let i=0;i<14;i++) {
+      const dist = size*(.43+.28*((i*.33+time*.55)%1));
+      ctx.globalAlpha = .35+.6*abs(cos(i+time*3));
+      text(i%3 ? "." : "+",x+sin(i*4.51+a)*dist,y+cos(i*4.51+a)*dist,size*.18,"#ffe987",6);
+    }
+  } else {
+    ctx.globalAlpha = .22;
+    const dx = (game.lane===0 || game.lane===3) ? -1 : 1;
+    text(key,x+dx*size*.14,y,size,color,2,"center",true);
+    ctx.globalAlpha = .09;
+    text(key,x+dx*size*.29,y,size,color,1,"center",true);
+  }
+  ctx.globalAlpha = 1;
+  text(key,x,y,size,color,size*.43,"center",true);
+  text(key,x,y,size,color,size*.18,"center",true);
+  ctx.shadowBlur = 0;
+  ctx.fillStyle = gold ? "#fff6af" : "#ff3946";
+  ctx.fillText(key,x,y);
+  ctx.restore();
+}
+
+const drift = Array.from({length:26},(_,i) => ({
+  key:pick(glyphs), u:(i%2 ? .93 : .07)+rand(-.065,.065)+(i%2?-1:1)*rand(0,.19),
+  v:random(), rate:rand(.009,.058), s:rand(18,45), color:pick(["#48ff84","#43fcb9","#d0fff2","#59ffea","#7aff72"])
+}));
+function looseKeys() {
+  ctx.save();
+  for (const [i,k] of drift.entries()) {
+    const t = reduced.matches ? 0 : time;
+    const x = (k.u+.025*sin(i+t))*w;
+    const y = ((k.v+t*k.rate)%1.12-.06)*h;
+    ctx.globalAlpha = .14+.61*(.5+.5*cos(i+t*1.63));
+    text(k.key,x,y,k.s*unit,k.color,6);
+  }
+  ctx.restore();
+}
+
+function activity() {
+  ctx.save();
+  for (const s of sparks) {
+    const t = s.age/s.life, d = (1-(1-t)**3)*r*(reduced.matches ? .15 : 1);
+    ctx.globalAlpha = (1-t)**2;
+    text(s.key,s.x*w+s.dx*d,s.y*h+s.dy*d,unit*14,s.color);
+  }
+  for (const k of strikes) {
+    const t = k.age/.72;
+    const d = (reduced.matches ? 0 : r*1.3)*t**1.3;
+    const x = k.x*w+d*cos(k.a), y = k.y*h+d*sin(k.a);
+    const size = min(r*.36,unit*87)*(1.12-.88*t)*k.size;
+    if (t<.3 && k.kind==="normal") dim(x,y,size*.8,size*.75,.67*(1-t/.3));
+    ctx.globalAlpha = (1-t)**1.4;
+    text(k.key,x,y,size,k.color,13,"center",true);
+  }
+  ctx.restore();
+  if (game.phase==="live") {
+    const size = clamp(unit*21,14,h*.05);
+    const y = compact ? h*.952 : cy+r*1.16;
+    dim(cx,y,size*6,size*1.8,.89);
+    text("> "+String(game.count).padStart(3,"0")+"/"+target+(time%.85<.6 ? "_" : " "),cx,y,size,"#98ffba",6);
+  }
+}
+function resize() {
+  const view = window.visualViewport;
+  const width = Math.round(view?.width || innerWidth);
+  const height = Math.round(view?.height || innerHeight);
+  const ratio = min(devicePixelRatio,2,2200/max(width,height));
+  if (w===width && h===height && pixel===ratio) return;
+  w = width;
+  h = height;
+  cx = w/2;
+  cy = h/2;
+  compact = w/h < 1.05;
+  r = min(.356*h,.407*w);
+  unit = clamp(min(w/1240,h/770),.64,1.52);
+  pixel = ratio;
+  screen.width = Math.round(w*pixel);
+  screen.height = Math.round(h*pixel);
+  screen.style.width = w+"px";
+  screen.style.height = h+"px";
+  const mapSize = clamp(Math.round(r*pixel),260,470);
+  earth = layer(mapSize*2.88,mapSize*2.88);
+  map = earth.createImageData(earth.canvas.width,earth.canvas.height);
+  mapInk = planetFont(mapSize*.034);
+  meterArt = null;
+  lastEarth = -1;
+  makeRain();
+}
+
+function render(dt) {
+  ctx.setTransform(pixel,0,0,pixel,0,0);
+  ctx.fillStyle = "#000";
+  ctx.fillRect(0,0,w,h);
+  const shake = reduced.matches ? 0 : game.shake*unit;
+  ctx.translate(rand(-shake,shake),rand(-shake,shake));
+  drawRain(dt);
+  looseKeys();
+  drawEarth();
+  activity();
+  if (game.phase!=="live") headline();
+  meters();
+  if (game.phase!=="idle") scoreboard();
+  if (game.phase==="live") game.locks.forEach(drawLock);
+  if (game.phase==="live" || game.phase==="idle") {
+    movingKey("red");
+    movingKey("gold");
+  }
+  if (game.flash>.01) {
+    const edge = ctx.createRadialGradient(cx,cy,h*.15,cx,cy,Math.hypot(w,h)*.53);
+    edge.addColorStop(0,game.flashColor+"00");
+    edge.addColorStop(1,game.flashColor+"b0");
+    ctx.fillStyle = edge;
+    ctx.globalAlpha = game.flash*(reduced.matches ? .16 : 1);
+    ctx.fillRect(-20,-20,w+40,h+40);
+    ctx.globalAlpha = 1;
+  }
+}
+
+let last = performance.now(), lastRepeat = 0;
+function frame(now) {
+  const dt = clamp((now-last)/1000,0,.2);
+  last = now;
+  resize();
+  update(dt);
+  render(dt);
+  requestAnimationFrame(frame);
+}
+
+window.addEventListener("keydown", e => {
+  if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || e.key.length!==1) return;
+  e.preventDefault();
+  const now = performance.now();
+  if (e.repeat && now-lastRepeat<82) return;
+  lastRepeat = now;
+  strike(e.key.toUpperCase(),e.repeat);
+});
+screen.addEventListener("click", () => keyboard.focus({preventScroll:true}));
+keyboard.addEventListener("input", e => {
+  keyboard.value = "";
+  if (e.isComposing || !e.data || e.inputType==="insertFromPaste") return;
+  strike(Array.from(e.data).at(-1).toUpperCase(),false);
+});
+document.addEventListener("visibilitychange",() => {
+  last = performance.now();
+  sound?.mute(document.hidden);
+});
+resize();
+requestAnimationFrame(frame);
+
+})();
+</script>
+</body>
+</html>
