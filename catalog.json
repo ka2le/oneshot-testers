@@ -1,4 +1,24 @@
 {
+  "afterglow.html": {
+    "game": "Afterglow",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
+  "bloomwake/index.html": {
+    "game": "Bloomwake",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
+  "night-shift/Night Shift Pinball.html": {
+    "game": "Night Shift Pinball",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
+  "Skybolt.html": {
+    "game": "Skybolt",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
   "elsewhere.html": {
     "game": "Elsewhere",
     "family": "OpenAI",

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#070a20">
+  <title>Night Shift Pinball</title>
+  <link rel="icon" href="title.webp">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <aside class="scoreboard" aria-label="Scoreboard">
+      <h1><img src="title.webp" alt="Night Shift"><span>Pinball</span></h1>
+      <section class="points">
+        <h2>Score</h2>
+        <div id="score">00000000</div>
+        <div class="record">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3v2q0 5 6 5m8-7h4v2q0 5-6 5m-3 2v5m-4 0h8"/></svg>
+          <span id="bestLabel">Best</span><strong id="best">00000000</strong>
+        </div>
+      </section>
+      <div class="stats">
+        <section><h2>Ball</h2><div class="stock"><strong id="ballNo">1</strong><small id="ballTotal">/ 3</small><span id="stock" aria-hidden="true"></span></div></section>
+        <section><h2>Multiplier</h2><strong id="gear">1×</strong></section>
+      </div>
+    </aside>
+    <section class="machine" aria-label="Pinball machine">
+      <canvas id="field" tabindex="-1" aria-label="Night Shift pinball. Hold to launch, then press the left or right half to flip."></canvas>
+      <button id="plunge" aria-label="Hold to launch. Release in the gold band for a skill shot.">
+        <span class="desktop">Hold <kbd>Space</kbd> to launch</span><span class="touch">Hold to launch</span>
+        <span id="release" hidden>Release to launch</span>
+        <span class="meter" aria-hidden="true"><i></i></span>
+      </button>
+      <div id="apron" hidden><span id="flipHint" hidden>Flip for full speed</span><span id="call"></span><span id="bonus"></span></div>
+      <div class="cover" id="cover" hidden>
+        <section>
+          <h2 id="endTitle"></h2>
+          <p id="endText"></p>
+          <button id="continue" class="primary" aria-describedby="endTitle endText">Resume</button>
+          <button id="restart">Restart game</button>
+        </section>
+      </div>
+    </section>
+    <aside id="race" class="races" aria-label="Street race">
+      <div class="race-head">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 22 7 3h16l-2.5 12h-16" fill="none" stroke-width="1.6"/><path d="M7 3h4l-.8 4h-4zm8 0h4l-.8 4h-4zM10.2 7h4l-.8 4h-4zm8 0h4l-.8 4h-4zM5.4 11h4l-.8 4h-4zm8 0h4l-.8 4h-4z" stroke="none" fill="currentColor"/></svg>
+        <h2 id="raceId">Race 01 / 03</h2>
+      </div>
+      <h3 id="raceTitle">Bayside Run</h3>
+      <div id="road">
+        <div class="lap"><span>You</span><div class="lane"><i id="you"></i></div></div>
+        <div class="lap"><span>Rival</span><div class="lane"><i id="rival"></i></div></div>
+        <i class="finish"></i>
+      </div>
+      <p id="mission"></p>
+      <div class="boost">
+        <span id="boost"></span>
+        <div class="distances"><span id="distance"></span><span id="rivalDistance"></span></div>
+      </div>
+    </aside>
+    <nav aria-label="Game controls">
+      <button id="guide" aria-label="How to play" data-tip="How to play (H)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.1a2.6 2.6 0 0 1 5.2 0c0 2.6-2.7 2.2-2.7 4.2M12 16.4h.01"/></svg></button>
+      <button id="audio" aria-label="Mute sound" data-tip="Mute sound (M)"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path id="waves" d="M15.5 9a4 4 0 0 1 0 6M18 5.7a8.8 8.8 0 0 1 0 12.6"/></svg></button>
+      <button id="pause" aria-label="Pause" data-tip="Pause (P)"><svg viewBox="0 0 24 24"><path id="bars" stroke-width="3.5" d="M8 5v14M16 5v14"/></svg></button>
+      <button id="full" aria-label="Full screen" data-tip="Full screen (F)"><svg viewBox="0 0 24 24"><path id="corners" d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
+    </nav>
+    <div class="play-keys" id="playKeys">
+      <div><button data-side="0" aria-label="Left flipper">←</button><button data-side="1" aria-label="Right flipper">→</button><span>Flippers</span></div>
+      <div><button id="nudge" aria-label="Nudge table">↑</button><span>Nudge</span></div>
+    </div>
+    <div id="announce" role="status" class="sr"></div>
+  </main>
+  <dialog id="rules" aria-labelledby="helpTitle">
+    <header><h2 id="helpTitle">How to play</h2><button id="close" aria-label="Close guide">×</button></header>
+    <div class="instructions">
+      <h3>Launch &amp; flip</h3>
+      <p>Hold <b>Space</b> or press the table. Release in the gold band for <b>2,500</b>. Tap either half or use <b>← →</b> or <b>A D</b> to flip. Hold a flipper up to cradle the ball.</p>
+      <p>Use <b>↑</b> or the nudge button to push the ball away from danger. Three quick nudges cause a tilt. The first drain within 10 seconds of launch gets one automatic save.</p>
+      <h3>Beat your rival</h3>
+      <p>Win a 1,000 m sprint to start multiball. The red car is yours. Each launch starts in low gear until you hit the ball with a flipper. Top lanes, bumpers, targets, ramps and the spinner advance your car.</p>
+      <ul><li><b>Bayside Run</b> · 50 m per bumper</li><li><b>Neon Pass</b> · 160 m per orange target</li><li><b>Skyline GP</b> · 340 m per ramp</li></ul>
+      <p>Race progress carries across balls. If your rival wins, you get a head start on the rematch.</p>
+      <h3>Build your score</h3>
+      <p><b>RPM</b> · Rotate the top lights with the flippers. Light all three to arm an outlane kickback and increase scoring up to 5× for this ball.</p>
+      <p><b>Nitro</b> · Clear either bank of three orange targets for 15 seconds of double distance. Chain different ramps, targets and spinner shots within four seconds for a combo.</p>
+      <p><b>Multiball</b> · Race wins launch a second ball, or a third in Skyline GP. Shoot both ramps in one multiball for a super jackpot and, once per game, an extra ball.</p>
+      <p class="shortcuts"><b>P</b> Pause &nbsp; <b>M</b> Sound &nbsp; <b>H</b> Guide &nbsp; <b>Esc</b> Back</p>
+    </div>
+  </dialog>
+  <script src="table.js"></script>
+  <script src="render.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
