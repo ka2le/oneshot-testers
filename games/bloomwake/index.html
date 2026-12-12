@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#193542" />
+    <title>Bloomwake · The Hollow</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+    >
+      <defs>
+        <symbol id="portrait" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="50" fill="#418079" />
+          <path fill="#7fbda1" d="M0 37L24 0H63L99 70 45 100Z" />
+          <path fill="#b9e897" d="M2 32L31 5 64 1 36 42Z" />
+          <path fill="#385262" stroke="#31303e" stroke-width="3" d="M10 100L20 77 48 69 84 75 96 100Z" />
+          <path fill="#9e2931" stroke="#632d32" stroke-width="3" d="M76 79L48 98 18 85 1 68 20 69Z" />
+          <path fill="#ff6831" d="M23 77L83 67 72 87 49 92 27 87Z" />
+          <path
+            fill="#ef4429"
+            stroke="#663037"
+            stroke-linejoin="round"
+            stroke-width="3"
+            d="M15 57L21 40 14 15 38 25 57 21 73 25 85 12 86 39 92 57 84 73 60 81 31 79 16 70Z"
+          />
+          <path fill="#ff9a49" d="M19 22L37 31 54 23 70 30 55 38 28 44Z" />
+          <path fill="#c5372e" d="M29 40L42 77 21 70 16 55ZM75 30L83 19 82 39Z" />
+          <path fill="#ffcc5e" d="M31 59Q36 34 63 33Q87 34 90 59L82 73 65 79 43 75Z" />
+          <path fill="#30263a" d="M35 60Q36 41 61 39Q83 38 88 59L81 72 63 76 43 73Z" />
+          <path fill="#482c41" d="M40 68L46 53 69 50 86 57 81 70 58 76Z" />
+          <g fill="#fff493">
+            <ellipse cx="55" cy="59" rx="3.6" ry="7.5" />
+            <ellipse cx="77" cy="56" rx="3.3" ry="7" />
+          </g>
+          <path stroke="#316554" stroke-width="3" d="M51 26L45 9" />
+          <path
+            fill="#bded63"
+            stroke="#42784b"
+            stroke-width="1.8"
+            d="M49 17Q31 20 29 6Q43 4 49 17M49 17Q51 2 68 4Q64 18 49 17"
+          />
+          <path fill="#ffef91" d="M59 22L65 32 59 42 53 32ZM60 79L68 88 60 98 52 88Z" />
+          <path fill="#36bdaf" d="M60 83L64 88 60 93 56 88Z" />
+        </symbol>
+        <symbol id="bag" viewBox="0 0 48 48" stroke="#492939" stroke-width="2.1" stroke-linejoin="round">
+          <path d="M17 14V8C17 3 31 3 31 8V14" fill="none" stroke="#ffda88" stroke-width="3" />
+          <rect x="3" y="23" width="42" height="17" rx="5" fill="#c78247" />
+          <path d="M13 11H35L40 19V39L36 44H12L8 39V19Z" fill="#aa5834" />
+          <rect x="12" y="25" width="24" height="15" rx="3" fill="#ec9a48" />
+          <path d="M8 16Q8 10 16 10H32Q40 10 40 16V23L24 28 8 23Z" fill="#ffbf5b" />
+          <path d="M13 16H35" stroke="#ffe59a" />
+          <rect x="20" y="21" width="8" height="11" rx="2" fill="#fff096" />
+        </symbol>
+        <symbol id="tree" viewBox="0 0 48 48" stroke-linecap="round" stroke-linejoin="round">
+          <path
+            d="M15 42Q28 33 23 16M24 33L11 21M24 29L36 17M22 37L30 42M23 36L12 36"
+            stroke="#ffe49d"
+            stroke-width="3.2"
+            fill="none"
+          />
+          <path
+            fill="#95edb6"
+            stroke="#fcf1ad"
+            stroke-width="1.8"
+            d="M23 19Q13 12 24 3Q33 12 23 19ZM16 23Q5 26 4 14Q16 14 16 23ZM31 21Q30 11 43 10Q41 21 31 21ZM19 34Q8 37 5 28Q15 25 19 34ZM29 32Q31 22 43 25Q40 35 29 32Z"
+          />
+          <path fill="#ffe5a0" d="M36 32L39 37 44 39 39 41 36 46 34 41 29 39 34 37Z" />
+        </symbol>
+        <symbol id="blade" viewBox="0 0 48 48" stroke="#653643" stroke-width="1.6" stroke-linejoin="round">
+          <path fill="#fffdee" d="M13 29L34 7 45 3 42 16 20 35Z" />
+          <path fill="#94ebf7" stroke="none" d="M17 32L43 5 41 15 20 34Z" />
+          <path fill="#8f4b39" d="M4 39L14 29 19 34 9 44Z" />
+          <path fill="#ffda69" d="M7 23L14 25 25 36 26 42 20 39 9 28ZM2 41L7 38 11 42 8 47Z" />
+          <path fill="#5edfee" d="M12 32L16 28 21 32 16 36Z" />
+          <path
+            fill="#fff9ac"
+            stroke="none"
+            d="M13 3L15 10 21 12 15 14 13 21 11 14 5 12 11 10ZM38 24L40 30 45 32 40 34 38 40 36 34 31 32 36 30Z"
+          />
+        </symbol>
+        <symbol id="bloom" viewBox="0 0 48 48" stroke="#723877" stroke-width="1.5" stroke-linejoin="round">
+          <path fill="#ff9cdc" d="M24 38Q8 46 2 28L19 27 33 27 46 28Q40 46 24 38Z" />
+          <path fill="#ffc9f3" d="M24 38Q5 35 5 12Q26 15 24 38Q22 15 43 12Q43 35 24 38Z" />
+          <path fill="#fff0fa" d="M24 36Q9 23 24 3Q39 23 24 36Z" />
+          <path fill="#fff58d" stroke-width="1" d="M24 19L27 25 33 27 27 30 24 37 21 30 15 27 21 25Z" />
+        </symbol>
+        <symbol
+          id="dash"
+          viewBox="0 0 48 48"
+          fill="#e1fff7"
+          stroke="#306580"
+          stroke-linejoin="round"
+          stroke-width="1.2"
+        >
+          <path d="M2 38Q16 31 21 14L46 5 39 16 29 21 40 18 33 27 23 30 31 30 26 36Z" />
+          <path fill="#79ffec" d="M2 43L20 32 37 13 23 35Z" />
+          <path d="M3 28L16 22 12 28ZM7 18L18 15 15 18Z" />
+        </symbol>
+        <symbol id="menu" viewBox="0 0 32 32" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <path d="M6 8H26M6 16H26M6 24H26" />
+        </symbol>
+        <symbol
+          id="closeIcon"
+          viewBox="0 0 32 32"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+        >
+          <path d="M7 7L25 25M7 25L25 7" />
+        </symbol>
+      </defs>
+    </svg>
+    <canvas
+      id="field"
+      aria-label="The Hollow. Tap the ground to walk or tap a creature to pursue and attack."
+    ></canvas>
+    <canvas id="fx"></canvas>
+    <div id="shade"></div>
+    <main id="hud">
+      <button
+        id="vitals"
+        data-panel="hero"
+        aria-label="Character and experience"
+        data-help="Character · Experience"
+      >
+        <span id="portraitRing"
+          ><svg><use href="#portrait" /></svg><strong id="level">1</strong></span
+        >
+        <span id="bars">
+          <span class="meter"
+            ><i id="hp"></i><b id="hpNum"></b
+            ><svg viewBox="0 0 24 24">
+              <path
+                d="M12 22L3 13Q-2 7 4 3Q8 1 12 6Q17 1 21 4Q26 8 21 13Z"
+                fill="#ff6d74"
+                stroke="#ffe4c1"
+                stroke-width="1.7"
+              /></svg
+          ></span>
+          <span class="meter"
+            ><i id="mp"></i><b id="mpNum"></b
+            ><svg viewBox="0 0 24 24">
+              <path
+                d="M12 1C10 6 4 11 4 15A8 8 0 0 0 20 15C20 11 14 6 12 1Z"
+                fill="#66efff"
+                stroke="#e1faff"
+                stroke-width="1.7"
+              /></svg
+          ></span>
+          <span id="xp"><i></i></span>
+        </span>
+      </button>
+      <div id="zone">
+        <h1></h1>
+        <div id="depth"></div>
+      </div>
+      <div id="tools">
+        <button id="map" class="round" data-panel="map" aria-label="Dungeon map" data-help="Dungeon map · M">
+          <canvas width="300" height="300"></canvas>
+        </button>
+        <button id="pause" class="round" data-panel="menu" aria-label="Menu" data-help="Menu · Esc">
+          <svg><use href="#menu" /></svg>
+        </button>
+      </div>
+      <div id="gear">
+        <button data-panel="pack" class="round" data-help="Equip weapons · I">
+          <svg><use href="#bag" /></svg><span>Pack</span><em hidden></em>
+        </button>
+        <button data-panel="skills" class="round" data-help="Spend skill points · K">
+          <svg><use href="#tree" /></svg><span>Skills</span><em hidden></em>
+        </button>
+      </div>
+      <div id="actions">
+        <button
+          id="dashBtn"
+          class="round"
+          data-action="dash"
+          aria-label="Windstep"
+          data-help="Windstep · Dodge through danger"
+        >
+          <svg><use href="#dash" /></svg><kbd>Space</kbd><b></b>
+        </button>
+        <button
+          id="bloomBtn"
+          class="round"
+          data-action="bloom"
+          aria-label="Starbloom"
+          data-help="Starbloom · Blast nearby foes and heal"
+        >
+          <svg><use href="#bloom" /></svg><kbd>Q</kbd><b></b>
+        </button>
+        <button
+          id="attackBtn"
+          class="round"
+          data-action="attack"
+          aria-label="Attack"
+          data-help="Slash · Hold to pursue and attack"
+        >
+          <svg><use href="#blade" /></svg><kbd>E</kbd>
+        </button>
+      </div>
+      <div id="hint"><span>Tap to move</span><i></i><span>Tap a foe to attack</span></div>
+      <div id="notice" role="status" hidden></div>
+      <div id="tip" role="tooltip" hidden></div>
+    </main>
+    <dialog id="panel" aria-labelledby="heading">
+      <header>
+        <h2 id="heading"></h2>
+        <button id="close" aria-label="Close">
+          <svg><use href="#closeIcon" /></svg>
+        </button>
+      </header>
+      <section></section>
+    </dialog>
+    <div id="error" hidden>
+      Bloomwake needs WebGL 2. Enable hardware acceleration or try another browser, then reload.
+    </div>
+    <script>
+      if (!document.createElement('canvas').getContext('webgl2'))
+        document.querySelector('#error').hidden = false
+    </script>
+    <script src="vendor/three.min.js"></script>
+    <script src="world.js"></script>
+    <script src="mesh.js"></script>
+    <script src="land.js"></script>
+    <script src="actors.js"></script>
+    <script src="view.js"></script>
+    <script src="game.js"></script>
+    <script src="ui.js"></script>
+  </body>
+</html>
