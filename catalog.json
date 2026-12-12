@@ -9,6 +9,11 @@
     "family": "OpenAI",
     "model": "Astra 6.3"
   },
+  "bloomtrail/index.html": {
+    "game": "Bloomtrail",
+    "family": "OpenAI",
+    "model": "GPT-6"
+  },
   "night-shift/Night Shift Pinball.html": {
     "game": "Night Shift Pinball",
     "family": "OpenAI",

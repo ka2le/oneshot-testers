@@ -1,0 +1,233 @@
+/* A parchment sheet held by two rolled edges. Leave the game visible around it. */
+#panel[data-type='map'] {
+  width: min(95vw, 700px, 89dvh);
+  max-width: 96vw;
+  max-height: 96dvh;
+  color: #49302c;
+  background: none;
+  box-shadow: none;
+  border: none;
+  border-radius: 0;
+}
+#panel[data-type='map']::backdrop {
+  background: radial-gradient(ellipse, #1631415c, #132238b5);
+  backdrop-filter: blur(4px);
+}
+#panel[data-type='map'] header {
+  position: absolute;
+  inset: 3px 0 auto;
+  z-index: 3;
+  height: 50px;
+  justify-content: center;
+  padding: 0;
+  background: none;
+  border: 0;
+  pointer-events: none;
+}
+#panel[data-type='map'] h2 {
+  color: #fff6ce;
+  text-shadow: 0 2px 2px #402036;
+  padding: 6px 26px;
+  font-size: clamp(17px, 4.7vw, 22px);
+  border: 2px solid #ffc669;
+  border-radius: 10px 10px 18px 18px;
+  background: linear-gradient(#aa4640, #812e36);
+  box-shadow:
+    0 0 0 2px #4f2532,
+    0 5px 0 #411c2e72,
+    inset 0 3px #ffd27635;
+}
+#panel[data-type='map'] #close {
+  pointer-events: auto;
+  position: absolute;
+  right: 9px;
+  top: 6px;
+  border: 3px solid #ffd586;
+  color: #fff4ce;
+  background: radial-gradient(ellipse at 60% 18%, #ed9760, #b4473c 72%);
+  box-shadow:
+    0 0 0 2px #4e282b,
+    0 4px #4e282b;
+}
+#panel[data-type='map'] section {
+  position: relative;
+  margin: 27px 9px 10px;
+  padding: 34px 11px 28px;
+  scrollbar-width: thin;
+  scrollbar-color: #ca9255 transparent;
+  background: linear-gradient(
+    90deg,
+    #c4915a,
+    #f8dda3 4%,
+    #fff0c1 31%,
+    #f2d69a 34%,
+    #ffedb9 40%,
+    #fff1c8 65%,
+    #f5d399 67%,
+    #ffefbf 76%,
+    #f9d99d 96%,
+    #c4915a
+  );
+  border: 3px solid #724028;
+  box-shadow:
+    0 6px 0 #462831,
+    0 0 0 2px #492b36;
+}
+#panel[data-type='map']::before,
+#panel[data-type='map']::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 23px;
+  z-index: 1;
+  height: 22px;
+  border: 2px solid #532e2b;
+  border-radius: 7px;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      90deg,
+      #b45e37 1%,
+      #f0ae55 1.5%,
+      #8c4d2a 3%,
+      transparent 3.2% 96.8%,
+      #8c4d2a 97%,
+      #f0ae55 98.5%,
+      #b45e37 99%
+    ),
+    linear-gradient(#ebba73, #fff1bc 27%, #f4cb82 66%, #bb7543);
+  box-shadow: 0 2px 3px #71371a85;
+}
+#panel[data-type='map']::after {
+  top: auto;
+  bottom: 4px;
+  height: 17px;
+}
+#atlas {
+  border-radius: 4px;
+  outline: 2px solid #a17341;
+  box-shadow: 0 1px 0 3px #ffecc0;
+}
+#atlas:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 21px 2px #77431c58;
+}
+#atlas canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.32;
+}
+#atlas button {
+  position: absolute;
+  width: 43px;
+  height: 43px;
+  min-height: 0;
+  max-width: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  border-radius: 50%;
+}
+#atlas button:focus-visible,
+#atlas button:hover {
+  box-shadow:
+    0 0 0 2px #78392f,
+    0 0 0 4px #fff3ac;
+  outline: none;
+}
+#atlasNotes {
+  margin: 0 8px;
+}
+#atlasNotes p {
+  line-height: 1.35;
+  margin: 5px 0;
+}
+#atlasNotes h3 {
+  margin-top: 11px;
+  color: #753632;
+}
+#atlasNotes #mapInfo {
+  color: #35504b;
+  font-size: 14px;
+  margin-top: 12px;
+}
+#mapTrack {
+  margin: 10px 0 0;
+}
+#mapTrack button {
+  flex-shrink: 0;
+  background: #f9da97;
+  box-shadow: 0 2px 0 #b87932;
+  border: 1px solid #aa7342;
+}
+#mapTrack span {
+  color: #8f3931;
+}
+#homeLink {
+  margin: 5px 0;
+}
+@media (max-width: 570px) {
+  #atlas canvas {
+    aspect-ratio: 0.96;
+  }
+  #panel[data-type='map'] section {
+    padding-inline: 7px;
+  }
+  #atlasNotes p,
+  #mapTrack {
+    font-size: 14px;
+  }
+}
+@media (max-height: 660px) and (max-width: 584px) {
+  #atlas canvas {
+    aspect-ratio: 1.06;
+  }
+  #atlasNotes p {
+    line-height: 1.24;
+  }
+  #atlasNotes h3 {
+    margin-top: 5px;
+    font-size: 16px;
+  }
+}
+@media (min-width: 585px) and (max-height: 610px) {
+  #panel[data-type='map'] {
+    width: min(96vw, 122dvh + 200px);
+  }
+  #panel[data-type='map'] section {
+    display: grid;
+    grid-template-columns: clamp(275px, 122dvh - 120px, 61%) minmax(173px, 1fr);
+    gap: 10px;
+    padding: 27px 9px 23px;
+  }
+  #atlas {
+    align-self: start;
+  }
+  #atlas canvas {
+    aspect-ratio: 1.28;
+  }
+  #atlasNotes {
+    max-height: calc(96dvh - 94px);
+    overflow: auto;
+    scrollbar-width: thin;
+  }
+  #atlasNotes p,
+  #atlasNotes #mapInfo,
+  #mapTrack {
+    font-size: 14px;
+    margin-top: 4px;
+  }
+  #atlasNotes h3 {
+    font-size: 17px;
+    margin-top: 7px;
+  }
+  #mapTrack button {
+    font-size: 13px;
+    padding: 5px;
+  }
+}
