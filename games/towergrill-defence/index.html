@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TowerGrill Defence</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23ff6020' d='M16 1Q40 25 17 31Q0 29 5 10L10 16Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="grill.css">
+</head>
+<body>
+<main id="stage">
+<section id="home">
+<div id="sign">
+<svg viewBox="0 0 820 290" role="img" aria-label="TowerGrill Defence">
+<defs>
+<linearGradient id="butter" x2="0" y2="1"><stop stop-color="#fffef0"/><stop offset=".62" stop-color="#ffe9a4"/><stop offset=".63" stop-color="#ffcf65"/><stop offset="1" stop-color="#ffb745"/></linearGradient>
+<linearGradient id="flame" x2="0" y2="1"><stop stop-color="#ffb528"/><stop offset=".65" stop-color="#ef3f19"/></linearGradient>
+<path id="scroll" d="M253 241Q405 220 567 241"/>
+<g id="spark" fill="#ffc549"><path d="M0 -34Q6 -4 23 0Q5 3 0 34Q-3 5 -23 0Q-5 -3 0 -34"/><circle cx="-24" cy="-27" r="5"/></g>
+</defs>
+<g stroke="#351927" stroke-width="9" stroke-linejoin="round">
+<path fill="url(#flame)" d="M271 153Q215 100 252 54Q257 106 301 80L342 33L338 77Q425 51 388 0Q480 19 467 76Q501 56 504 37L528 91L573 52L564 132Z"/>
+<path fill="#ffe086" stroke="none" d="M319 110L354 74L355 95Q434 80 426 35Q457 70 447 98L498 78L512 110Z"/>
+<path fill="#bb2d25" d="M239 182L131 213L168 233L147 277L276 240M570 185L689 202L653 239L679 269L554 245"/>
+<path fill="#f0472c" d="M202 172Q405 105 614 168L600 264Q405 230 215 267Z"/>
+<path fill="none" stroke="#ffac59" stroke-width="3" d="M224 256Q410 220 591 253"/>
+</g>
+<g font-family="Lilita" text-anchor="middle" stroke-linejoin="round" paint-order="stroke fill">
+<g transform="translate(410 0) skewX(-9) rotate(-2)">
+<text y="174" x="22" font-size="154" stroke="#321828" stroke-width="30" fill="#d14625">TowerGrill</text>
+<text y="160" x="22" font-size="154" stroke="#321828" stroke-width="21" fill="url(#butter)">TowerGrill</text>
+<text y="160" x="22" font-size="154" stroke="#fff4ba" stroke-width="4" fill="url(#butter)">TowerGrill</text>
+</g>
+<text font-size="60" letter-spacing="9" stroke="#992725" stroke-width="6" fill="#fff5c3"><textPath href="#scroll" startOffset="50%">DEFENCE</textPath></text>
+</g>
+<use href="#spark" transform="translate(66 62) scale(.8)"/><use href="#spark" transform="translate(767 186) scale(.7)"/>
+</svg></div>
+<div id="choices"></div>
+<div id="loading">Warming the coals…</div>
+</section>
+<section id="shift" hidden>
+<header>
+<button id="back" aria-label="Choose a cookout">‹</button>
+<button id="ledger" class="plain" aria-label="Plates left and missed tips"><svg viewBox="0 0 44 42" width="38"><path fill="#eb4834" stroke="#50202a" stroke-width="3" d="M22 39Q-4 21 3 9Q11 -3 22 9Q35 -3 41 10Q47 21 22 39Z"/><path d="M8 16Q9 9 14 10" fill="none" stroke="#ffc28e" stroke-width="4" stroke-linecap="round"/></svg><span id="life"></span></button>
+<div id="bank"><i></i><span id="cash"></span></div>
+<button id="menu" class="plain"><span id="wave"></span><span id="hint"></span></button>
+<div id="soundspace"></div>
+<button id="speed" aria-label="Change game speed">1×</button><button id="pause" aria-label="Pause">Ⅱ</button>
+</header>
+<div id="world">
+<canvas id="board" width="1800" height="975" tabindex="0" aria-label="Grill. Choose a tool, then use arrow keys and Enter to place. Tab to inspect tools."></canvas>
+<div id="stations"></div>
+<section id="detail" hidden></section>
+<div id="note" role="status" hidden></div>
+<div id="result" hidden></div>
+</div>
+<footer><div id="rack"></div><button id="grill"><span class="gear">✦</span>Grill mods</button><button id="go">Start wave</button></footer>
+</section>
+<button id="sound" aria-label="Mute"></button>
+</main>
+<script type="module" src="main.mjs"></script>
+</body></html>

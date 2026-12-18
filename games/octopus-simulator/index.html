@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Soft Reach · Octopus Simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#064057">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="./style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="water" aria-label="Eight octopus arms in a tidal pool. Press a number to reach. Use Keys to see and play the full layout."></canvas>
+<header>
+  <button id="keys" aria-controls="mapping" aria-expanded="false" aria-keyshortcuts="?" data-help="View and change keys (?)">
+    <svg viewBox="0 0 24 24"><rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.1m3.45 0h.1m3.3 0h.1m3.3 0h.1m3.4 0h.1M5 12h.1m3.45 0h.1m3.3 0h.1m3.3 0h.1m3.4 0h.1M8 15h8"/></svg>
+    Keys
+  </button>
+  <div id="hint"></div>
+  <button id="sound" aria-label="Mute" data-help="Mute"><svg viewBox="0 0 24 24">
+    <path d="M3 9h4l5-4v14l-5-4H3Z"/><path id="waves" d="M15.5 9q3 3 0 6M18 5.5q6.7 6.5 0 13"/><path id="silent" d="m16 10 5 5m0-5-5 5"/></svg>
+  </button>
+  <button id="pause" aria-label="Pause" aria-keyshortcuts="Escape" data-help="Pause (Esc)"><svg viewBox="0 0 24 24"><path id="bars" stroke-width="3.5" d="M8 6v12m8-12v12"/><path id="play" fill="currentColor" d="M7 5v14l11-7z"/></svg></button>
+</header>
+<section id="mapping" hidden aria-label="Arm controls">
+  <div class="row"><strong>Play the arms</strong><button id="close" aria-label="Close keys" data-help="Close (Esc)">×</button></div>
+  <p>Each column moves one arm. Roll down to rake a catch home. Both index fingers can lean inward.</p>
+  <div class="chart"><div id="left"></div><div id="right"></div></div>
+  <p id="live" role="status">Play to check your keyboard. Select a key above to reassign it.</p>
+  <div class="row options">
+    <label>Follow <select id="layout" aria-label="Keyboard mapping"><option value="labels">Key labels</option><option value="physical">Key positions</option></select></label>
+    <button id="undo" hidden>Undo</button><button id="reset" hidden>Reset keys</button>
+  </div>
+  <div class="note"><span id="add-note">+ also works with = or numpad +. </span>Some keyboards drop simultaneous presses.</div>
+</section>
+<div id="marks" aria-hidden="true"></div>
+<button id="resume" hidden>Resume</button>
+<div id="error" hidden role="alert"></div>
+<script type="module" src="./main.js"></script>
+</body></html>

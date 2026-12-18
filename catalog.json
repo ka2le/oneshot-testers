@@ -1,4 +1,39 @@
 {
+  "beachrun/index.html": {
+    "game": "BeachRun",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
+  "fantasy-detective/index.html": {
+    "game": "Fantasy Detective",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
+  "octopus-simulator/index.html": {
+    "game": "Octopus Simulator",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
+  "robot-garage-defender/index.html": {
+    "game": "Robot Garage Defender",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
+  "snowman-attack/index.html": {
+    "game": "Snowman Attack",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
+  "starfish-battle-parade/index.html": {
+    "game": "Starfish Battle Parade",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
+  "towergrill-defence/index.html": {
+    "game": "TowerGrill Defence",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
   "hack-the-internet.html": {
     "game": "Hack The Internet",
     "family": "OpenAI",

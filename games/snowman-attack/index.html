@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#193459">
+<title>Snowman Attack • Christmas Eve</title>
+<link rel="icon" href="star.svg">
+<link rel="stylesheet" href="style.css">
+<link rel="preload" href="nunito.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+<canvas id="view" aria-label="Snowman Attack. Drag anywhere, use WASD or the arrow keys to move. Snowballs fire automatically. Dodge with your carrot, catch gold-rimmed treats. P to pause, M for sound." tabindex="0"></canvas>
+<main id="lane">
+  <header>
+    <div id="score" aria-label="Score"><img src="star.svg" alt=""><span>0</span></div>
+    <div id="place"></div>
+    <div id="tools">
+      <button id="sound" class="icon" aria-label="Mute (M)">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z" fill="currentColor"/><path id="on" d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5a10 10 0 0 1 0 14"/><path id="off" d="m16 9 6 6m0-6-6 6"/></svg>
+      </button>
+      <button id="pause" class="icon" aria-label="Pause (P)" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6v12m8-12v12" stroke-width="4.3"/></svg>
+      </button>
+    </div>
+    <span id="tip" hidden></span>
+  </header>
+  <div id="hint"><span id="drag">Drag to move</span><span id="keys">WASD or arrows</span></div>
+  <section id="outcome" hidden aria-live="polite">
+    <h1></h1>
+    <p id="details"></p>
+    <p id="instruction"></p>
+    <button id="again"></button>
+  </section>
+</main>
+<script type="module" src="main.js"></script>
+</body></html>

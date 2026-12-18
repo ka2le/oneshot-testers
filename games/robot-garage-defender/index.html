@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=4">
+<title>Scrap Circuit • Robot Garage Defender</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="workshop.css">
+</head>
+<body>
+<main id="shop">
+<header>
+ <h1><svg viewBox="0 0 52 46" aria-hidden="true"><path fill="#fcb844" d="M12 3h37L38 17h-9L40 21 9 44l9-19H1z"/><path fill="#fb623d" d="M4 19 12 3h37z"/></svg>SCRAP <i>CIRCUIT</i></h1>
+ <div id="parts" aria-label="Pip's remaining parts"><svg viewBox="0 0 32 30"><path fill="currentColor" d="M16 28 3 15C-5 5 9-4 16 5 23-4 37 5 29 15Z"/></svg><b id="life">16</b><small>Parts</small></div>
+ <div id="cash"><svg viewBox="0 0 32 32"><path fill="currentColor" fill-rule="evenodd" d="M8 2h16l8 14-8 14H8L0 16zm2 14a6 6 0 1 0 12 0 6 6 0 1 0-12 0"/></svg><b id="scrap"></b><small>Scrap</small></div>
+ <nav><button id="sound" aria-label="Mute sound"></button><button id="speed" aria-label="Change speed">1×</button><button id="pause" aria-label="Pause">Ⅱ</button></nav>
+</header>
+<section id="room">
+ <canvas id="board" tabindex="0" width="1200" height="800" aria-label="Workshop floor. Arrows move, Shift for fine adjustment, Enter to inspect or place. Escape cancels."></canvas>
+ <div id="note" role="status" hidden></div>
+ <div id="inspect" class="window" hidden></div>
+ <div id="overlay" class="window" hidden></div>
+</section>
+<aside>
+ <section id="ticket">
+  <div class="over"><span id="wave"></span><span id="clock"></span></div>
+  <h2 id="title"></h2>
+  <div id="cargo"></div>
+  <div id="sample"></div>
+  <p id="hint"></p>
+ </section>
+ <button id="launch">Start shipment</button>
+ <section id="tools"><div id="build"></div><button id="work">Workshop upgrades <span>↗</span></button></section>
+</aside>
+<footer id="belt"></footer>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script type="module" src="main.mjs"></script>
+</body></html>
