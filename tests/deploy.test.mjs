@@ -28,13 +28,19 @@ test("catalog groups games, attributes model families and hides report/auxiliary
   for (const file of ["elsewhere.html", "the-ninth-tide.html", "wildfang.html"])
     assert.equal(catalog.find((g) => g.file === file).model, "Astra 6.0");
   assert.deepEqual(
-    [
-      ...new Set(
-        catalog.filter((g) => /^Astra/i.test(g.model)).map((g) => g.model),
-      ),
-    ],
-    ["Astra 6.0"],
+    new Set(catalog.filter((g) => /^Astra/i.test(g.model)).map((g) => g.model)),
+    new Set(["Astra 6.0", "Astra 6.3"]),
   );
+  for (const slug of [
+    "beachrun", "fantasy-detective", "octopus-simulator",
+    "robot-garage-defender", "snowman-attack", "starfish-battle-parade",
+    "towergrill-defence",
+  ]) {
+    const file = `${slug}/index.html`;
+    const entry = catalog.find((g) => g.file === file);
+    assert.equal(entry?.family, "OpenAI", file);
+    assert.equal(entry.model, "Astra 6.3", file);
+  }
   assert(
     new Set(catalog.filter((g) => g.game === "Snake").map((g) => g.family))
       .size >= 4,
