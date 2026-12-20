@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#041511">
+  <title>Thornveil</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <canvas id="forest" aria-label="Thornveil, first-person forest adventure"></canvas>
+    <section id="hud" hidden>
+      <div id="shade"></div>
+      <div id="damage"></div>
+      <button id="health" aria-label="Pause game. Full health">
+        <span class="gauge"><span id="life"></span></span>
+        <svg viewBox="0 0 52 52" aria-hidden="true">
+          <defs>
+            <linearGradient id="frame" x2="0" y2="100%">
+              <stop stop-color="#fff5c3"/><stop offset=".45" stop-color="#d3964d"/><stop offset=".8" stop-color="#8f5827"/><stop offset="1" stop-color="#efc177"/>
+            </linearGradient>
+          </defs>
+          <path fill="#102120" stroke="url(#frame)" stroke-width="2" d="M26 3 34 15 46 26 34 37 26 49 17 37 5 26 17 15Z"/>
+          <path fill="url(#frame)" d="m27 6-1 7-1-7-8-4 5 7-10-3 7 5-6 10-10-3 9 10 5 7-9-3 13 10-3 5 8-5 8 5-3-5 13-10-9 3 5-7 9-10-10 3-6-10 7-5-10 3 5-7Z"/>
+          <path fill="#6a1525" d="M26 8 39 26 26 44 13 26Z"/>
+          <path fill="#ff6051" d="M26 8 20 25 13 26Z"/>
+          <path fill="#bb1824" d="M26 8 39 26 20 25Z"/>
+          <path fill="#f43136" d="M20 25 29 18 34 28 26 41Z"/>
+          <path fill="#ffbc85" d="m24 14-9 12 5-2Z"/>
+        </svg>
+      </button>
+    </section>
+    <section id="menu" aria-labelledby="heading">
+      <div class="art"></div>
+      <div id="cinders" aria-hidden="true"></div>
+      <div id="content">
+        <svg id="crown" viewBox="0 0 290 90" aria-hidden="true">
+          <defs>
+            <g id="branch">
+              <path d="M145 83C133 56 93 71 81 30c6 8 10 12 17 14-9-10-8-28-4-36-1 17 5 26 12 33-1-7 0-13 3-17-1 31 16 22 36 59Z"/>
+              <path d="M135 68Q120 44 127 15q-6 7-7 19l-5-10q0 17 10 30ZM112 60Q78 48 59 57l17 1-13 9q20-10 49-7Z"/>
+              <path d="M96 53Q77 50 61 24l7 17-17-9q12 16 45 21ZM130 68Q109 58 99 68l13-3-8 9q11-8 26-6Z"/>
+              <path d="M143 79C115 43 71 80 28 46 52 68 111 58 143 79Z"/>
+              <path d="M41 54 19 46l12 9 19 3ZM41 54 23 35l8 13Z"/>
+              <path d="m16 44-12-5 9 8ZM48 45l-1-8 6 6Z"/>
+            </g>
+          </defs>
+          <g fill="#eac478">
+            <use href="#branch"/><use href="#branch" transform="translate(290 0) scale(-1 1)"/>
+            <path d="m145 7 2 12-2 5-2-5ZM145 29l8 14-8 23-8-23Zm0 6-5 8 5 14 5-14Z" fill-rule="evenodd"/>
+            <path d="m145 40 2 4-2 6-2-6Z"/>
+          </g>
+          <circle cx="145" cy="37" r="32" fill="none" stroke="#fddc91" stroke-width=".75" opacity=".8"/>
+        </svg>
+        <h1 id="heading"><span>T</span>hornvei<span>l</span></h1>
+        <div class="flourish"><i></i></div>
+        <p id="subtitle">Break the Dark Druid’s curse</p>
+        <div id="preferences" hidden>
+          <label for="sense">Look speed <input id="sense" type="range" min="40" max="160" step="5" value="100"><output id="value" for="sense">100%</output></label>
+          <label for="sound">Sound <input id="sound" type="checkbox" role="switch" checked></label>
+        </div>
+        <button id="enter"><span>Enter the forest</span></button>
+        <div id="hint"></div>
+      </div>
+    </section>
+  </main>
+  <script src="three.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="world.js"></script>
+  <script src="motion.js"></script>
+  <script src="battle.js"></script>
+  <script src="creatures.js"></script>
+  <script src="forest.js"></script>
+  <script src="focus.js"></script>
+  <script src="view.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
+

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+<defs>
+ <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#9bc9c0"/><stop offset=".48" stop-color="#d4ddc0"/><stop offset="1" stop-color="#f2d89e"/></linearGradient>
+ <linearGradient id="water" x2=".18" y2="1"><stop stop-color="#7fc2bb"/><stop offset=".5" stop-color="#388c8b"/><stop offset="1" stop-color="#174f5c"/></linearGradient>
+ <linearGradient id="beam" x2="0" y2="1"><stop stop-color="#fff5bd" stop-opacity=".76"/><stop offset="1" stop-color="#f4d98a" stop-opacity="0"/></linearGradient>
+ <linearGradient id="trunk" x2="1" y2="0"><stop stop-color="#392f28"/><stop offset=".42" stop-color="#70523a"/><stop offset=".7" stop-color="#4d3e2d"/><stop offset="1" stop-color="#292e27"/></linearGradient>
+ <radialGradient id="glow"><stop stop-color="#fff5cb" stop-opacity=".9"/><stop offset="1" stop-color="#f5d992" stop-opacity="0"/></radialGradient>
+ <filter id="soft"><feGaussianBlur stdDeviation="17"/></filter>
+ <g id="pine"><path d="M0 0 48-122 96 0Z" fill="#234b3c"/><path d="M4-34 48-157 92-34Z" fill="#2c6047"/><path d="M15-73 48-184 81-73Z" fill="#397052"/><path d="M48-185v185" stroke="#826344" stroke-width="5"/><path d="m14-75 34-88 34 88-34-18Z" fill="#47795a" opacity=".8"/></g>
+ <g id="leaf"><path d="M0 0C-36-17-31-54 1-67 32-48 32-18 0 0Z" fill="currentColor"/><path d="M0-3 1-57" fill="none" stroke="#d5d18f" stroke-opacity=".55" stroke-width="2"/></g>
+ <g id="rock"><path d="m-57 23 10-35 31-23 42 8 25 31-15 28-57 9Z" fill="#465650"/><path d="m-47-10 31-25 42 8 16 19-33-7-28 17-28 1Z" fill="#718079"/><path d="m-27 4 25-16 31 9 10 18-56 8Z" fill="#52635c"/></g>
+</defs>
+<!-- far air and ridgelines -->
+<path fill="url(#sky)" d="M0 0h1600v1000H0z"/>
+<ellipse cx="1092" cy="320" rx="385" ry="260" fill="url(#glow)"/>
+<path d="M0 411 168 292l118 78 193-177 187 184 131-115 131 117 197-206 158 187 151-105 166 121v233H0Z" fill="#839e91" opacity=".55"/>
+<path d="m80 418 207-184 145 146-67-31-77 43-82-47-71 66Z" fill="#c5d0ba" opacity=".74"/><path d="m565 392 232-212 175 190-87-44-64 37-79-33-76 50Z" fill="#d5d9c2" opacity=".8"/><path d="m1035 416 222-194 217 169-102-35-65 30-88-39-69 56Z" fill="#c9d4bf" opacity=".74"/>
+<path d="M0 400c230-27 344 27 510-5s322 22 510-10 352 22 580-13v208H0Z" fill="#6c8c72" opacity=".55"/>
+<!-- shafts of filtered light -->
+<path d="M1130 81 948 610 1060 612 1182 95Z" fill="url(#beam)" opacity=".65"/><path d="m1250 100-100 493 72 8 86-491Z" fill="url(#beam)" opacity=".38"/><path d="m1040 130-223 469 60 14 210-467Z" fill="url(#beam)" opacity=".34"/>
+<!-- distant forest -->
+<g opacity=".85" fill="#426b52"><path d="m0 526 40-105 40 105Zm54 12 52-140 52 140Zm105-6 44-119 45 119Zm76 12 62-162 62 162Zm106-9 49-129 49 129Zm97 1 57-151 57 151Zm114 5 41-109 41 109Zm96-3 65-171 65 171Zm122 8 48-128 48 128Zm103-1 67-177 67 177Zm129 2 47-125 47 125Zm91-6 53-141 53 141Zm109 3 55-146 55 146Z"/></g>
+<path d="M0 500c166 12 290-4 428 14s281-15 410-1 229 9 376-5 268 13 386-7v215H0Z" fill="#3e684c"/>
+<!-- wooded banks -->
+<path d="M0 551c179-48 331-19 504 62 77 36 107 85 168 118-84 99-192 185-301 269H0Zm1600-17c-176-36-305 8-432 80-68 39-125 99-180 129 97 91 213 172 334 257h278Z" fill="#244b3a"/>
+<path d="M0 610c176-70 327-49 470 33 67 38 114 87 169 132-118 50-200 116-259 225H0Zm1600-46c-144-39-264 22-388 93-72 41-119 83-171 122 131 72 214 139 267 241h292Z" fill="#315d43"/>
+<!-- trunks, strong framing -->
+<path d="M86 1000c37-192 36-384-8-605-22-112-51-226-78-323h97c9 130 40 245 70 345 45 151 56 332 31 583Zm1447 0c-35-183-25-368 18-543 26-108 34-225 30-385h-89c13 139-1 269-34 376-48 153-67 337-45 552Z" fill="url(#trunk)"/>
+<path d="M92 710c80-55 114-123 114-221M60 474c65-33 98-71 123-135m1270 483c-68-75-99-158-85-255m112-118c-60-42-85-94-91-157" fill="none" stroke="#8a6847" stroke-width="12" opacity=".7"/>
+<!-- arching limbs -->
+<path d="M80 118C225 92 311 148 425 230c65 46 106 64 168 69-87 30-160 11-232-26-123-63-192-77-285-63Zm1419-60c-124 27-222 92-310 187-54 58-112 83-174 91 75 28 148 5 214-38 100-67 184-103 277-100Z" fill="#3a382a"/>
+<!-- canopy masses -->
+<g fill="#244a39"><path d="M0 0h456c-40 57-104 79-165 78 41 50 5 89-58 94 13 42-28 77-89 66 8 54-57 80-144 52Zm1600 0h-466c46 48 103 72 163 75-43 50-3 89 59 92-10 44 31 78 92 66-6 53 60 79 152 51Z"/></g>
+<g fill="#326347" opacity=".95"><ellipse cx="135" cy="79" rx="178" ry="82"/><ellipse cx="348" cy="50" rx="139" ry="64"/><ellipse cx="1465" cy="76" rx="179" ry="88"/><ellipse cx="1232" cy="56" rx="136" ry="70"/><ellipse cx="614" cy="109" rx="105" ry="50"/><ellipse cx="1010" cy="91" rx="108" ry="47"/></g>
+<!-- stream plane winding from distance to foreground -->
+<path d="M734 462c-39 49-27 101 49 150 72 47 62 91-50 133-99 38-126 86-63 133 63 48 34 77-65 116-62 25-97 58-111 106h646c-9-65-57-111-129-150-91-49-91-75-17-120 78-48 71-91-22-139-105-54-126-95-76-147 47-49 43-92-15-126-44-25-99-34-147-16Z" fill="#263f39" opacity=".35"/>
+<path d="M755 465c-27 42-9 79 57 119 92 56 72 111-43 160-95 40-101 70-41 110 67 44 42 93-74 140-52 21-78 46-94 75h559c-18-43-56-73-112-104-105-57-103-102-20-151 71-42 63-75-35-124-120-60-143-117-88-171 44-44 34-87-26-117-48-24-94-22-123 3Z" fill="url(#water)"/>
+<path d="M781 490c-16 34 7 59 56 91 102 66 77 133-42 180-81 32-84 54-29 89 65 43 33 103-83 149M992 509c-44 50-13 91 88 143 84 44 87 75 16 117-88 51-83 105 27 161 36 19 63 40 80 63" fill="none" stroke="#a3ddd0" stroke-width="5" opacity=".66"/>
+<path d="M826 546c42 25 52 47 36 70m-106 164c46-13 70-30 90-52m167-116c24 17 42 33 46 48m-179 211c38-16 65-36 81-59m-238 155c35-13 60-27 77-44" fill="none" stroke="#d8e6bc" stroke-width="3" opacity=".7"/>
+<!-- banks moss and grasses -->
+<path d="M0 719c156-60 312-23 450 95 39 34 69 83 105 119-93 17-167 44-234 67H0Zm1600-63c-121-20-232 23-338 109-36 29-78 74-114 105 101 12 186 44 269 86h183Z" fill="#527348"/>
+<!-- rocks along the water -->
+<use href="#rock" x="663" y="640" transform="scale(1.15)"/><use href="#rock" x="1027" y="673" transform="scale(.9)"/><use href="#rock" x="623" y="790" transform="scale(1.28)"/><use href="#rock" x="1048" y="829" transform="scale(1.14)"/><use href="#rock" x="682" y="935" transform="scale(1.55)"/><use href="#rock" x="1005" y="957" transform="scale(1.4)"/><use href="#rock" x="514" y="858" transform="scale(.72)"/><use href="#rock" x="1172" y="750" transform="scale(.74)"/>
+<!-- stones in stream -->
+<g fill="#adbaa2" opacity=".85"><ellipse cx="841" cy="720" rx="12" ry="4"/><ellipse cx="894" cy="739" rx="8" ry="3"/><ellipse cx="910" cy="914" rx="15" ry="4"/><ellipse cx="777" cy="865" rx="10" ry="4"/><ellipse cx="970" cy="621" rx="9" ry="3"/></g>
+<!-- ferns, leaf sprays -->
+<g fill="none" stroke="#b4bf72" stroke-width="4" stroke-linecap="round"><path d="M140 937q57-137 142-197m-105 137q-32-53-71-62m102 21q-12-63-44-91m66 46q7-66-9-104m-1 170q36-47 83-58M1420 949q-61-144-147-198m111 137q36-54 79-66m-112 20q9-68 43-97m-70 53q-6-67 13-109m4 178q-40-49-91-60"/></g>
+<g style="color:#78945c"><use href="#leaf" x="68" y="815" transform="rotate(-55 68 815)"/><use href="#leaf" x="103" y="844" transform="rotate(-32 103 844)"/><use href="#leaf" x="124" y="784" transform="rotate(-12 124 784)"/><use href="#leaf" x="175" y="813" transform="rotate(40 175 813)"/><use href="#leaf" x="233" y="786" transform="rotate(54 233 786)"/><use href="#leaf" x="1451" y="810" transform="rotate(30 1451 810)"/><use href="#leaf" x="1490" y="842" transform="rotate(53 1490 842)"/><use href="#leaf" x="1433" y="775" transform="rotate(7 1433 775)"/><use href="#leaf" x="1370" y="808" transform="rotate(-42 1370 808)"/><use href="#leaf" x="1342" y="779" transform="rotate(-57 1342 779)"/></g>
+<!-- woodland flowers and illuminated motes -->
+<g fill="#e9d891"><circle cx="300" cy="851" r="4"/><circle cx="328" cy="880" r="3"/><circle cx="1296" cy="852" r="4"/><circle cx="1258" cy="888" r="3"/><circle cx="416" cy="778" r="3"/><circle cx="1175" cy="797" r="3"/></g>
+<g fill="#fff0b5" opacity=".85"><circle cx="1031" cy="335" r="4"/><circle cx="971" cy="408" r="3"/><circle cx="1125" cy="452" r="4"/><circle cx="875" cy="389" r="2.5"/><circle cx="1189" cy="521" r="3"/><circle cx="1065" cy="574" r="2.5"/><circle cx="946" cy="316" r="2"/></g>
+<!-- foreground dark frame -->
+<path d="M0 967q130-52 270-11t255 44H0Zm1600-3q-127-42-246-2t-253 38h499Z" fill="#1d382e"/>
+</svg>
