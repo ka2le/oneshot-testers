@@ -1,14 +1,14 @@
 import React, { useEffect, useRef, useState } from "react";
 import { games, buildLabel } from "./games";
 
-function Modal({ title, onClose, children, className = "" }) {
+export function Modal({ title, onClose, children, className = "" }) {
   const dialog = useRef(null);
   useEffect(() => {
     const element = dialog.current;
     element.showModal();
     return () => element.close();
   }, []);
-  return <dialog ref={dialog} className={`workspace ${className}`} aria-label={title} onClose={onClose}>
+  return <dialog ref={dialog} className={`workspace ${className}`} aria-label={title} onClose={(e) => { if (!e.currentTarget.open) onClose(); }}>
     {children}
   </dialog>;
 }

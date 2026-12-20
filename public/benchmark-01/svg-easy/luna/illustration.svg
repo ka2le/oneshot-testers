@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<defs>
+  <linearGradient id="ground" x2="0" y2="1"><stop stop-color="#181b22"/><stop offset="1" stop-color="#080a0e"/></linearGradient>
+  <radialGradient id="halo"><stop stop-color="#5e6570" stop-opacity=".35"/><stop offset="1" stop-color="#10131a" stop-opacity="0"/></radialGradient>
+  <linearGradient id="red" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#ff6657"/><stop offset=".22" stop-color="#dc2025"/><stop offset=".58" stop-color="#a90e18"/><stop offset=".82" stop-color="#ed3032"/><stop offset="1" stop-color="#650b14"/></linearGradient>
+  <linearGradient id="hood" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#ff7461"/><stop offset=".24" stop-color="#ec302e"/><stop offset=".7" stop-color="#bd101c"/><stop offset="1" stop-color="#7b0b17"/></linearGradient>
+  <linearGradient id="side" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#850d17"/><stop offset=".35" stop-color="#d71c26"/><stop offset=".72" stop-color="#a30e19"/><stop offset="1" stop-color="#520b13"/></linearGradient>
+  <linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#17232d"/><stop offset=".45" stop-color="#53616a"/><stop offset=".54" stop-color="#18242d"/><stop offset="1" stop-color="#080d13"/></linearGradient>
+  <linearGradient id="tire" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#34373c"/><stop offset=".35" stop-color="#090b0e"/><stop offset=".78" stop-color="#171a1f"/><stop offset="1" stop-color="#050608"/></linearGradient>
+  <radialGradient id="rim"><stop stop-color="#a8b0b5"/><stop offset=".22" stop-color="#353c42"/><stop offset=".7" stop-color="#11161b"/><stop offset=".86" stop-color="#bbc1c4"/><stop offset="1" stop-color="#252b30"/></radialGradient>
+  <linearGradient id="lamp" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff5d5"/><stop offset=".3" stop-color="#ffb34e"/><stop offset=".52" stop-color="#e8ecdf"/><stop offset="1" stop-color="#64727a"/></linearGradient>
+  <filter id="blur"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<rect width="1200" height="800" fill="url(#ground)"/>
+<ellipse cx="624" cy="537" rx="490" ry="206" fill="url(#halo)"/>
+<path d="M150 640 Q410 584 630 607 Q890 605 1110 673 L1127 709 Q812 676 583 692 Q354 685 135 708Z" fill="#020305" opacity=".8" filter="url(#blur)"/>
+<path d="M131 645 Q416 605 626 627 Q865 626 1087 677" fill="none" stroke="#e12a31" stroke-opacity=".16" stroke-width="3"/>
+<!-- far wheel -->
+<path d="M789 472 C828 454 881 468 900 509 L917 568 850 601 789 574Z" fill="#080a0d"/>
+<ellipse cx="859" cy="536" rx="49" ry="75" transform="rotate(-10 859 536)" fill="url(#tire)" stroke="#45494c" stroke-width="3"/>
+<ellipse cx="859" cy="536" rx="29" ry="51" transform="rotate(-10 859 536)" fill="url(#rim)" stroke="#d0d4d3" stroke-width="2"/>
+<g stroke="#bbc1c3" stroke-width="4" opacity=".8"><path d="M859 486v100M833 497l52 78M832 575l54-78M830 536h58"/></g><ellipse cx="859" cy="536" rx="9" ry="15" fill="#15191d"/>
+<!-- rear quarter and roof -->
+<path d="M381 354 Q465 260 590 241 Q691 225 771 273 L874 367 1023 432 Q1058 449 1070 484 L1058 535 956 552 Q939 485 872 476 Q801 467 772 541 L508 567 Q500 496 445 478 Q390 460 352 519 L294 522 285 478 319 408Z" fill="url(#side)" stroke="#f4554d" stroke-width="3"/>
+<!-- roof dark greenhouse -->
+<path d="M431 354 Q494 281 592 264 Q677 250 733 285 L811 367 559 386Z" fill="url(#glass)" stroke="#9b1720" stroke-width="5"/>
+<path d="M594 267 Q620 261 647 263 L705 355 578 365Z" fill="#91a0a5" opacity=".22"/>
+<path d="M650 269 Q699 274 731 298 L789 360 716 356Z" fill="#121a21" opacity=".8"/>
+<path d="M734 291 L805 366" stroke="#d3d8d6" stroke-opacity=".5" stroke-width="3"/>
+<path d="M439 352 Q505 337 581 365" fill="none" stroke="#ff9a84" stroke-opacity=".55" stroke-width="3"/>
+<!-- side sculpting -->
+<path d="M558 385 Q746 378 850 410 L1024 462 1047 492 Q885 447 776 446 Q662 446 551 475Z" fill="#f13a37" opacity=".72"/>
+<path d="M555 476 Q700 441 814 456 L955 485 Q907 501 883 547 L536 582Z" fill="url(#side)"/>
+<path d="M569 482 Q709 458 809 469" fill="none" stroke="#ff8e78" stroke-width="3" opacity=".65"/>
+<path d="M637 422 L648 454 M805 417 L816 453" stroke="#68101a" stroke-width="4"/>
+<path d="M666 466 L779 462" stroke="#ffb09c" stroke-opacity=".46" stroke-width="2"/>
+<path d="M943 463 l44 16 -8 12 -46-15Z" fill="#252a2d" stroke="#f77c6d" stroke-width="2"/>
+<!-- front wheel -->
+<path d="M329 447 Q391 426 442 464 L472 537 431 601 327 608 294 562Z" fill="#650b13"/>
+<ellipse cx="382" cy="531" rx="76" ry="101" transform="rotate(-15 382 531)" fill="url(#tire)" stroke="#54595d" stroke-width="4"/>
+<ellipse cx="382" cy="531" rx="49" ry="70" transform="rotate(-15 382 531)" fill="url(#rim)" stroke="#e1e3e1" stroke-width="3"/>
+<ellipse cx="382" cy="531" rx="39" ry="58" transform="rotate(-15 382 531)" fill="none" stroke="#747d81" stroke-width="2"/>
+<g stroke="#c5cbcd" stroke-width="5"><path d="M382 463v136M350 477l65 108M345 574l74-87M336 531h92M356 468l52 125"/></g>
+<ellipse cx="382" cy="531" rx="13" ry="19" fill="#12171b" stroke="#aeb5b7" stroke-width="2"/>
+<!-- body over wheels / nose -->
+<path d="M177 428 Q212 390 280 377 L429 354 558 383 551 475 Q507 493 478 552 L463 610 Q449 636 416 644 L194 633 Q159 624 147 595 L135 535 Q137 484 177 428Z" fill="url(#hood)" stroke="#ff6557" stroke-width="4"/>
+<!-- hood plane -->
+<path d="M182 430 Q232 398 291 395 L426 371 529 391 508 451 Q419 459 346 491 L180 526 151 514Z" fill="url(#hood)"/>
+<path d="M222 421 Q310 396 424 385" fill="none" stroke="#ffb09a" stroke-width="5" opacity=".82"/>
+<path d="M189 453 Q270 425 331 422" fill="none" stroke="#ff8d7a" stroke-width="2" opacity=".8"/>
+<path d="M333 418 Q366 399 416 397 L488 407" fill="none" stroke="#830d18" stroke-width="3"/>
+<path d="M300 436 Q370 421 451 422" fill="none" stroke="#f74b43" stroke-width="2"/>
+<!-- windscreen -->
+<path d="M429 358 Q485 303 578 278 L633 278 690 367 557 384Z" fill="url(#glass)" stroke="#f05a4f" stroke-width="5"/>
+<path d="M466 350 Q515 309 575 294" fill="none" stroke="#d8e2e3" stroke-opacity=".65" stroke-width="4"/>
+<path d="M581 286 L624 282 672 356" fill="none" stroke="#91a2a8" stroke-opacity=".38" stroke-width="3"/>
+<!-- front fascia -->
+<path d="M147 514 Q246 500 345 490 L477 454 Q505 464 508 492 L480 554 Q474 581 462 607 Q448 634 415 643 L196 630 Q165 619 151 592 L134 548Z" fill="url(#red)" stroke="#ff6d5f" stroke-width="3"/>
+<path d="M145 528 Q219 515 302 506 L300 552 Q226 570 155 574Z" fill="#101418" stroke="#ff7867" stroke-width="3"/>
+<path d="M164 536 L281 518 278 527 168 548Z" fill="#b9c9c7" opacity=".82"/>
+<path d="M161 554 L281 535" stroke="#e93230" stroke-width="4"/>
+<path d="M343 495 Q420 474 471 466 L461 510 Q414 524 350 537Z" fill="#101418" stroke="#ff7b6a" stroke-width="3"/>
+<path d="M359 500 Q406 486 454 480 L443 490 365 512Z" fill="url(#lamp)"/>
+<path d="M358 517 Q407 503 447 497" fill="none" stroke="#ffddaa" stroke-width="3"/>
+<!-- grille and splitter -->
+<path d="M294 552 Q365 530 457 517 L443 590 Q413 612 340 607 L300 593Z" fill="#101316" stroke="#f15a50" stroke-width="3"/>
+<path d="M312 566 Q377 547 444 538 M310 578 Q377 560 440 551 M315 590 Q376 575 432 565" stroke="#52585b" stroke-width="3"/>
+<path d="M300 594 Q371 616 441 593 L458 607 Q402 640 319 620 L175 611 157 594Z" fill="#282d31" stroke="#f35a50" stroke-width="3"/>
+<path d="M182 615 L306 625 442 610" fill="none" stroke="#a9b0b1" stroke-width="3"/>
+<path d="M245 610 l25 3 -12 8 -27-4Z M400 612 l23-7 12 4-24 10Z" fill="#e2e5e2"/>
+<!-- mirror, door and fine accents -->
+<path d="M533 377 Q551 362 577 367 L568 382 539 391Z" fill="#a8151f" stroke="#ff8e7c" stroke-width="3"/>
+<path d="M522 389 Q540 435 527 487" fill="none" stroke="#79101a" stroke-width="3"/>
+<path d="M534 489 Q614 469 666 462" fill="none" stroke="#ff9a84" stroke-opacity=".58" stroke-width="2"/>
+<path d="M210 592 Q227 580 258 583" fill="none" stroke="#ffac8d" stroke-width="3"/>
+<path d="M187 608 Q233 617 286 618" fill="none" stroke="#ff8774" stroke-opacity=".7" stroke-width="2"/>
+<path d="M846 420 l47 14" stroke="#ff8977" stroke-width="3"/>
+<!-- subtle motion floor marks -->
+<path d="M88 690 L302 674 M887 701 L1096 718 M80 724 L213 716" stroke="#68717a" stroke-opacity=".17" stroke-width="2"/>
+</svg>

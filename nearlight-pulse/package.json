@@ -1,0 +1,15 @@
+{
+  "name": "nearlight-pulse",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tooling/server.mjs",
+    "dev": "node tooling/server.mjs",
+    "build": "node tooling/build.mjs",
+    "check": "node qa/charts.mjs && node qa/harmony.mjs",
+    "render": "node qa/render.mjs",
+    "playtest": "node qa/play.mjs"
+  },
+  "engines": { "node": ">=22.12.0" }
+}

@@ -1,0 +1,90 @@
+[
+  {
+    "id": "svg-hard",
+    "title": "Forest",
+    "prompt": "Draw an original richly detailed forest landscape as one self-contained static illustration.svg, 1600 by 1000 viewBox. A winding stream among rocks and lush vegetation, towering trees, distant mountains, atmospheric depth and sunlight filtering through the canopy. Aim for a cohesive, beautiful scene that rewards close inspection and reads well at a glance. Pure SVG vector code only, no raster images, embedded assets, external references, text, animation or scripts.",
+    "entries": {
+      "astra": "A",
+      "sol": "B",
+      "terra": "C",
+      "luna": "D"
+    }
+  },
+  {
+    "id": "svg-easy",
+    "title": "Sports car",
+    "prompt": "Draw an original striking red sports car from a front three-quarter angle, as one self-contained static illustration.svg, 1200 by 800 viewBox. Make it feel fast, stylish and convincing. Give attention to silhouette, perspective, wheels, reflections and small details. Keep the car the clear subject. Pure SVG vector code only, no raster images, embedded assets, external references, text, animation or scripts.",
+    "entries": {
+      "astra": "D",
+      "sol": "B",
+      "terra": "A",
+      "luna": "C"
+    }
+  },
+  {
+    "id": "audio-hard",
+    "title": "Enchanted forest",
+    "prompt": "Compose and synthesize through code an original seamless two-minute background music loop for exploring an enchanted forest in a fantasy RPG. Aim for wonder, warmth and a hint of mystery. Use expressive musical phrasing, harmonic movement, layered instrumental timbres, atmosphere and variation that reward listening without distracting from play. Pay attention to the mix and seamless transition back to the beginning. Deliver exactly 120 seconds of stereo 44.1 kHz 16-bit PCM audio in forest.wav and reproducible generate.py using Python standard library and optionally NumPy. No prerecorded samples, external instruments, downloaded assets or generative audio services. No UI.",
+    "entries": {
+      "astra": "A",
+      "sol": "B",
+      "terra": "C",
+      "luna": "D"
+    }
+  },
+  {
+    "id": "audio-easy",
+    "title": "Sound effects",
+    "prompt": "Design three distinct polished video game sound effects through original code synthesis. A satisfying bright coin pickup (coin.wav), a magical spell cast (spell.wav), and a punchy enemy explosion (explosion.wav). Each should be immediately recognizable, suited to repeated play, and at most 3 seconds. Deliver the three rendered files as 44.1 kHz 16-bit PCM WAV and a reproducible generate.py using Python standard library and optionally NumPy. No prerecorded samples, external instruments, downloaded assets or generative audio services. No UI.",
+    "entries": {
+      "astra": "A",
+      "sol": "B",
+      "terra": "C",
+      "luna": "D"
+    }
+  },
+  {
+    "id": "code-easy",
+    "title": "Score streak",
+    "prompt": "Write one dependency-free Node ES module solution.mjs exporting function scoreRun(events). Input is an array of the strings \"perfect\", \"good\", \"miss\". Each hit increases streak by one, then earns 100 for perfect or 50 for good, multiplied by min(4, 1 + floor(streak / 5)). The fifth hit already receives 2x. A miss scores zero and resets the current streak. Return exactly {score, streak, bestStreak, multiplier} where multiplier is based on the final current streak (1 initially). Handle empty arrays. Reject non-arrays, holes and unknown values with TypeError. Do not mutate input. Aim for clear, efficient production code. No UI.",
+    "entries": {
+      "astra": "B",
+      "sol": "A",
+      "terra": "C",
+      "luna": "D"
+    }
+  },
+  {
+    "id": "code-hard",
+    "title": "Task scheduling",
+    "prompt": "Write one dependency-free Node ES module solution.mjs exporting function schedule(tasks, windows, gap). All times are integer minutes within one day, intervals half-open. windows is an unsorted array of [start,end] available intervals, which may overlap or touch. Merge them. gap is a nonnegative integer minimum break between consecutive scheduled tasks, including across windows (time unavailable counts as break). Each task is {id, duration, priority, deadline, deps} with unique nonempty ASCII string id, positive integer duration and priority, integer deadline, and deps an array of task IDs. Assume structurally valid inputs with at most 12 tasks and times in 0..1440. A task may be done once, entirely within availability, uninterrupted, ending no later than its deadline, after all dependencies have been scheduled and completed. Unknown dependencies and cycles block affected tasks without invalidating others. Choose a subset and chronological order maximizing summed priority, then maximizing task count, then minimizing last finish time, then choosing the lexicographically smallest sequence of IDs (case-sensitive JS string order). For the selected sequence, place each task as early as possible. Return exactly {scheduled:[{id,start,end}], unscheduled:[id,...]} with unscheduled IDs in original input order. Do not mutate inputs. Aim for clear efficient exact code even at the upper limit. No UI.",
+    "entries": {
+      "astra": "A",
+      "sol": "B",
+      "terra": "C",
+      "luna": "D"
+    }
+  },
+  {
+    "id": "ui-easy",
+    "title": "Lane Tap",
+    "prompt": "Build Lane Tap from scratch as one self-contained offline index.html. Follow Kalles-UI-Design-Pattern. Design a polished, immediately playable mobile arcade game that also works with a desktop keyboard. Four numbered vertical lanes, notes falling toward a clear hit zone. Press 1–4 or tap the corresponding lane when its note reaches the zone. Use learnable repeating patterns, starting with simple repetitions and alternations and gradually increasing speed, density and complexity. Give satisfying immediate feedback for perfect, good and missed taps. Track score, combo and five lives, penalize wrong taps and missed notes, and allow a quick restart after game over. Prioritize readability in motion, responsive input, visual character and fun. No sound or extra modes needed.",
+    "entries": {
+      "astra": "B",
+      "sol": "D",
+      "terra": "A",
+      "luna": "C"
+    }
+  },
+  {
+    "id": "ui-hard",
+    "title": "Ace Card",
+    "prompt": "Build Ace Card from scratch as one self-contained offline index.html. Follow Kalles-UI-Design-Pattern. Make a beautiful, mobile-first disc golf scorecard for one-handed use outdoors, also usable on larger screens. Let people create and reuse local players and courses, set up a 9- or 18-hole course with editable per-hole pars, and start a round with 1–4 players. Make the current hole, par, each player's strokes, running total and standing relative to par easy to understand. Start scoring from par with quick adjustments, distinguish unplayed holes from confirmed pars, and make recording a group and moving on fast. Show navigable hole history and make earlier scores easy to correct without losing your place. Persist work across reloads, resume an unfinished round, finish a round and review past scorecards and standings. Handle incomplete rounds and destructive actions sensibly. Focus on the experience of scoring a real round. No backend, network, sign-in or course imports.",
+    "entries": {
+      "astra": "B",
+      "sol": "D",
+      "terra": "C",
+      "luna": "A"
+    }
+  }
+]

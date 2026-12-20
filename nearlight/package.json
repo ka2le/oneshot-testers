@@ -1,0 +1,12 @@
+{
+  "name": "nearlight",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tooling/server.mjs",
+    "dev": "node tooling/server.mjs",
+    "build": "node tooling/build.mjs"
+  },
+  "engines": { "node": ">=22.12.0" }
+}

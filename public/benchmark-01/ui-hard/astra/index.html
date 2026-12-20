@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#103e33">
+<title>Ace Card · Disc golf</title>
+<style>
+:root{--ink:#103e33;--muted:#52665a;--pine:#0a6550;--paper:#fbf9ef;--line:#cdd4c4;--gold:#ffcc4c;--soft:#dfedda;--red:#a6381c;--pad:clamp(16px,5vw,52px);font:100%/1.35 "Segoe UI",Arial,sans-serif;color:var(--ink);background:#e8ecdf;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{overflow-wrap:anywhere}
+button,input,select{font:inherit;color:inherit;min-width:0;max-width:100%;touch-action:manipulation}
+button,select{cursor:pointer}
+button{border:none;background:none;min-height:44px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:8px 12px;border-radius:12px;transition:background .12s,transform .12s}
+button:active{transform:scale(.97)}
+:focus-visible,select:focus-visible+span{outline:3px solid #1977dd;outline-offset:2px}
+svg{display:block;flex-shrink:0}
+input{width:100%;padding:12px 14px;border:1.5px solid #a2b3a5;background:#fffef9;border-radius:11px;font-weight:600;min-height:50px}
+::placeholder{color:#607468;opacity:1;font-weight:450}
+main{max-width:1080px;min-height:100dvh;background:var(--paper);margin:auto}
+h1,h2,h3,.number,.counter strong{font-family:"Arial",sans-serif;font-weight:900;line-height:1.05;letter-spacing:-.042em}
+h2{font-size:clamp(1.42rem,3vw,1.8rem)}
+h3{font-size:1.24rem}
+h1{font-size:clamp(2.15rem,6vw,4.2rem)}
+small,.hint{color:var(--muted);font-size:.92rem;font-weight:500}
+.kicker,.head{font-size:.77rem;letter-spacing:.105em;text-transform:uppercase;font-weight:750;color:var(--muted)}
+.hero{background:var(--ink);color:var(--paper);position:relative;isolation:isolate;overflow:hidden;padding:15px var(--pad) 24px;min-height:142px;display:flex;flex-direction:column;justify-content:space-between;gap:16px}
+.scene{position:absolute;height:100%;width:auto;right:0;bottom:0;z-index:-1;pointer-events:none}
+.hero nav{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.hero nav button{color:white;background:#103e33ea;font-size:.95rem;margin-left:-9px;padding:8px 9px}
+.hero nav button:last-child:not(:first-child){margin:0}
+.hero nav p{font-size:1.05rem;font-weight:650;line-height:1.2;max-width:60%;text-align:left}
+.hero .headline,.hero nav{min-width:0}
+.hero nav button{flex:none}
+.hero nav p{min-width:0}
+.hero .headline>div{min-width:0}
+.hero .headline{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;width:70%}
+.hero h1{max-width:100%}
+.hero .par{color:var(--gold);font-size:clamp(1.25rem,3.8vw,2.1rem);font-weight:750;line-height:1.1;white-space:nowrap;letter-spacing:-.03em}
+
+.hero.simple{justify-content:center}
+.hero.simple nav:empty{display:none}
+.hero.simple nav:not(:empty){position:absolute;top:10px}
+.hero.simple:has(nav:not(:empty)){padding-top:64px}
+.hero .overline{font-weight:650;color:#ffdc81;letter-spacing:.01em}
+.hero .overline+h1{margin-top:5px}
+.layout{padding:26px var(--pad) calc(26px + env(safe-area-inset-bottom));display:grid;gap:28px;align-items:start;grid-template-columns:minmax(0,1fr)}
+.layout>*{min-width:0}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.line.wrap{flex-wrap:wrap;row-gap:0}
+.heading{margin-bottom:14px;min-height:32px}
+.heading:has(button){margin-top:-6px;margin-bottom:8px}
+.stack{display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+.link{color:var(--pine);padding:6px;gap:5px}
+.line>.link:last-child{margin-right:-6px}
+.danger{color:var(--red)}
+.primary,.secondary{width:100%;min-height:56px;font-size:1.12rem;border-radius:15px;padding-inline:16px}
+.primary{background:var(--gold);color:#142f27;gap:12px;font-weight:750;box-shadow:0 2px 0 #b88a24}
+.secondary{background:var(--soft)}
+.error{color:var(--red);font-weight:600;font-size:.95rem;margin-top:8px}
+.error:empty,[hidden]{display:none!important}
+#storage:not(:empty){background:#ffe0cc;padding:8px 16px;color:#752705;display:flex;align-items:center;gap:10px}
+#storage small{display:block;color:inherit}
+.segment{background:#e4e9dc;display:flex;padding:4px;gap:4px;border-radius:14px}
+.segment button{font-size:.94rem;min-height:40px;padding:8px 12px;flex:auto;border-radius:10px}
+.segment [aria-pressed=true]{background:var(--ink);color:white}
+.totalpar{font-weight:700;font-size:1.1rem}
+.pars{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));row-gap:12px;margin:0 -4px}
+.pars label{position:relative;text-align:center;display:grid;gap:5px;padding:0 1px}
+.pars b{font-size:.8rem;color:var(--muted)}
+.pars span{font-size:1.28rem;font-weight:750;border:1px solid #bac8b8;border-radius:9px;min-height:45px;padding:7px 0;background:#fffef9;display:grid;place-items:center}
+.pars span.different{background:var(--soft);border-color:#8aaa91}
+.pars select{position:absolute;inset:0;width:100%;height:100%;opacity:0}
+.parlabel{margin-top:4px;margin-bottom:-6px}
+.add{display:flex;gap:8px;align-items:center}
+.add button{font-size:1rem;background:var(--soft);min-height:50px;flex:none}
+.person,.course{border-bottom:1px solid var(--line);display:flex;align-items:center;gap:6px}
+.person>button:first-child,.course>button{flex:auto;justify-content:flex-start;text-align:left;padding:13px 0;font-size:1.1rem;gap:11px;border-radius:0}
+.course>button{justify-content:space-between}
+.course small{white-space:nowrap}
+.person .link{font-size:.9rem}
+.check{border:2px solid #829585;width:25px;height:25px;border-radius:7px;display:grid;place-items:center;flex:none}
+[aria-pressed=true] .check{background:var(--pine);border-color:var(--pine);color:white}
+.editing{padding-block:10px;border-bottom:1px solid var(--line)}
+.editing .line{justify-content:flex-end}
+.editing .danger{margin-right:auto}
+.undo{background:#f6edd1;padding:6px 12px;border-radius:10px;margin-block:8px}
+.submit{margin-top:22px}
+.list{display:grid;grid-template-columns:minmax(0,1fr)}
+.list+.stack,.stack+.list{margin-top:12px}
+.list:empty+.stack{margin-top:0}
+.players .heading{margin-top:-6px;min-height:44px;margin-bottom:8px}
+.subtle{font-weight:600;color:var(--muted)}
+.scorehead,.scorer{display:grid;grid-template-columns:minmax(0,1fr) var(--step);gap:10px;align-items:center}
+.scoring{--step:clamp(166px,46vw,220px)}
+.scorehead{padding-bottom:10px;border-bottom:2px solid var(--ink)}
+.scorehead span:last-child{text-align:center}
+.scorer{padding:14px 0;border-bottom:1px solid var(--line)}
+.scorer h3{margin-bottom:5px;line-height:1.15}
+.running{display:flex;align-items:center;gap:6px;flex-wrap:wrap;color:var(--muted);font-weight:600;font-size:.96rem}
+.running b{color:var(--ink);font-size:1.03rem}
+b.under,.under{color:#00634a}
+b.over,.over{color:var(--red)}
+.counter{display:grid;grid-template-columns:1fr minmax(59px,auto) 1fr;align-items:center;text-align:center;gap:4px}
+.counter button{background:#e0eada;border-radius:16px;padding:0;min-height:54px}
+.counter button:last-child{background:var(--ink);color:white}
+button[aria-disabled=true]{opacity:.47;cursor:default}
+.counter strong{font-size:2rem;display:block}
+.counter small{font-size:.82rem;font-weight:700;display:block;margin-top:1px;color:inherit}
+.statusline{margin:12px 0 0;min-height:44px;font-size:.94rem}
+.statusline+.submit{margin-top:10px}
+.scorebook{scroll-margin:18px}
+.scorebook .heading{gap:8px}
+.scorebook .heading small{font-weight:600}
+.sheet{--cols:2.9rem 2.4rem repeat(var(--n),minmax(0,1fr));font-size:1rem}
+.sheet>div,.sheet button{display:grid;grid-template-columns:var(--cols);text-align:center;align-items:center;gap:0}
+.sheet button{padding:0;border-bottom:1px solid var(--line);border-radius:0;width:100%;font-size:1.03rem;font-weight:600;min-height:46px}
+.sheet .labels{font-size:.88rem;font-weight:700;border-bottom:2px solid var(--ink);padding:8px 0;align-items:end}
+.sheet span{min-width:0;padding:2px;line-height:1.15}
+.sheet .labels span:nth-child(-n+2){color:var(--muted);font-size:.79rem}
+.sheet button span:nth-child(2){font-weight:500;color:var(--muted)}
+.sheet button span:first-child{font-weight:800}
+.sheet button.current{background:#ffdf80;color:#142f27;border-radius:8px}
+.sheet .pending{font-weight:500;color:var(--muted)}
+.sheet .under,.sheet .over{display:grid;place-content:center;width:1.9em;height:1.9em;margin:auto;max-width:100%;font-weight:750;border:1.5px solid}
+.sheet .under{border-radius:50%;background:#e3efdb}
+.sheet .over{border-radius:5px;background:#ffede1}
+.sheet .totals{font-weight:800;padding:10px 0;border-top:2px solid var(--ink)}
+.sheet .totals span:first-child{font-size:.85rem}
+.sheet .totals small{display:block;color:inherit;font-weight:700;margin-top:4px}
+.finish{margin-top:18px}
+.summary{display:grid;grid-template-columns:minmax(0,1fr);gap:22px}
+.standing{display:grid;grid-template-columns:2em minmax(0,1fr) auto minmax(2.3em,auto);align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:16px 0;font-size:1.1rem}
+.standing b:last-child{font-size:1.35rem;text-align:right}
+.standing:first-child{border-top:2px solid var(--ink)}
+.standing .place{font-weight:800;color:var(--muted)}
+.record{border-bottom:1px solid var(--line);text-align:left;justify-content:space-between;padding:15px 0;border-radius:0;gap:12px}
+.record strong,.record small{display:block}
+.record strong{font-size:1.15rem}
+.record small{margin-top:4px}
+.confirm{background:#f5ead3;padding:16px;border-radius:14px;display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.confirm .line{flex-wrap:wrap}
+.confirm .danger{background:#fffaf0}
+.archiveaction{justify-self:start;margin-left:-6px}
+@media (hover:hover){
+ button:not(.primary,[aria-disabled=true],[aria-pressed=true],.current):hover{background-color:#dbe7d4;color:var(--ink)}
+ .primary:hover{background:#ffda75}
+ .pars label:hover span{border-color:var(--pine);background:var(--soft)}
+}
+@media(max-width:370px){
+ .scoring{--step:156px}
+ .sheet{--cols:2.3rem 2rem repeat(var(--n),minmax(0,1fr))}
+ .segment button{padding-inline:9px}
+ .pars{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .hero .headline{width:68%}
+}
+@media(max-width:719px){
+ .scene{right:-22px;height:min(100%,40vw)}
+ .hero:before{content:"";position:absolute;inset:0;z-index:0;background:linear-gradient(90deg,#103e33 5%,#103e33df 44%,#103e3377 61%,transparent 73%);pointer-events:none}
+ .hero>*:not(svg){position:relative}
+ .hero.simple nav:not(:empty){position:relative;top:auto}
+ .hero.simple:has(nav:not(:empty)){padding-top:12px}
+ .layout{padding-top:22px}
+ .setup>.players{padding-top:20px;border-top:1px solid var(--line)}
+ .setup{gap:24px}
+}
+@media(min-width:720px){
+ .layout{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:0;padding-block:36px 56px}
+ .layout>section:first-child{padding-right:clamp(24px,4vw,50px)}
+ .layout>section+section{padding-left:clamp(24px,4vw,50px);border-left:1px solid var(--line)}
+ .layout:not(:has(>section+section)){grid-template-columns:1fr}
+ .hero{min-height:174px;padding-block:22px 32px}
+ .hero .headline{width:56%}
+ .hero nav p{max-width:48%}
+ .scoring{--step:clamp(165px,21vw,216px);position:sticky;top:28px}
+ .setup .players{min-height:285px;display:flex;flex-direction:column}
+ .setup .players .submit{margin-top:auto;padding-top:24px}
+ .scorer{padding-block:18px}
+ .scene{height:min(100%,23vw)}
+}
+@media(min-width:1120px){
+ main{margin:clamp(20px,5vh,50px) auto;border-radius:24px;overflow:clip;min-height:auto;box-shadow:0 12px 42px #14392712}
+ .hero{min-height:198px}
+ .layout{padding-block:44px 52px}
+}
+@media(max-height:600px){
+ .hero{min-height:98px;padding-block:8px 14px;gap:4px}
+ .hero h1{font-size:2rem}
+ .scoring{position:static}
+ .scorer{padding-block:9px}
+ .layout{padding-top:16px}
+}
+@media(max-width:310px),(min-width:720px) and (max-width:780px){
+ .scorer{grid-template-columns:minmax(0,1fr)}
+ .scorer>div:first-child{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+ .scorehead{grid-template-columns:1fr auto}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.scorer h3,.standing h3{line-height:1.16}
+.record>span:first-child{min-width:0}
+.statusline{flex-wrap:wrap}
+.counter small{overflow-wrap:normal}
+@media(min-width:720px) and (max-width:780px){
+ .scorer{grid-template-columns:minmax(0,1fr) var(--step)}
+ .scorer>div:first-child{display:block}
+}
+.sheet .readonly{min-height:44px;border-bottom:1px solid var(--line)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.hero.live nav{justify-content:flex-start;max-width:69%}
+.hero.live nav p{max-width:none}
+.sheet button{position:relative;padding-right:14px}
+.sheet:has(button)>div{padding-right:14px}
+.sheet button:after{content:"";position:absolute;right:4px;width:6px;height:6px;transform:rotate(-45deg);border:solid var(--pine);border-width:0 2px 2px 0}
+.scorebook .heading small{display:block;margin-top:3px}
+.counter small{font-size:.8rem}
+.counter{grid-template-columns:1fr 60px 1fr}
+.counter button{min-width:44px}
+.record>span:last-child{flex:none}
+@media(min-width:720px) and (max-width:880px){
+ .layout{padding-inline:24px}
+}
+@media(max-width:350px){
+ .scorer h3{font-size:1.13rem}
+ .hero.live nav{max-width:75%}
+}
+@media(min-width:781px) and (max-width:960px){.hero .headline{width:53%}}
+@media(min-width:720px){
+ .setup .players{min-height:267px}
+ .scoring{position:static}
+}
+@media(min-width:960px) and (min-height:780px){
+ .scoring{position:sticky}
+}
+@media(min-width:1120px){
+ .hero.simple:has(nav:not(:empty)) nav{top:18px}
+}
+@media(max-width:520px){
+ .hero .headline{width:68%}
+ .hero.live nav{gap:4px}
+}
+@media(max-width:365px){
+ .pars{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+h1:focus{outline:none}
+</style>
+</head>
+<body>
+<main><div id="storage" role="alert"></div><div id="app"></div></main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sum=arr=>arr.reduce((a,b)=>a+b,0);
+const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const icon=(d,size=20)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+d+'"/></svg>';
+const arrow=icon('M4 12h16m-7-7 7 7-7 7'),back=icon('m14 5-7 7 7 7'),tick=icon('m5 12 4 4 10-10',19);
+const plus=icon('M5 12h14M12 5v14',24),minus=icon('M5 12h14',24);
+const btn=(action,body,cls='',attrs='')=>'<button type="button" class="'+cls+'" data-act="'+action+'" '+attrs+'>'+body+'</button>';
+const aria=label=>'aria-label="'+esc(label)+'"';
+const press=selected=>'aria-pressed="'+selected+'"';
+const date=t=>new Date(t).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'});
+const plural=(n,word)=>n+' '+word+(n===1?'':'s');
+const relative=d=>d===0?'E':d>0?'+'+d:'−'+(-d);
+const tone=d=>d<0?'under':d>0?'over':'';
+const field=(id,placeholder,val,extra='')=>'<input id="'+id+'" '+aria(placeholder)+' placeholder="'+placeholder+'" value="'+esc(val)+'" maxlength="60" autocomplete="off" '+extra+'>';
+
+// A cut-paper fairway drawn entirely in the page.
+function landscape(){
+ const forest=(x,n,base,spacing,h,fill)=>'<g fill="'+fill+'">'+repeat(n,i=>{
+  let scale=(.3+.7*Math.abs(Math.sin(i*12.7+Math.sin(i*1.1))))*h/100;
+  return '<use href="#fir" transform="translate('+(x+spacing*i)+' '+(base+Math.sin(i*.42)*6)+') scale('+scale+')"/>';
+ })+'</g>';
+ return '<svg class="scene" viewBox="0 0 500 200" width="500" height="200" aria-hidden="true" focusable="false">'+
+ '<defs><path id="fir" d="M-2 0v-12l-18 2 9-13-7 1 10-17-7 4 10-20-6 2 8-20-4 1 7-28 7 30-4-3 8 21-6-2 10 20-7-4 11 19-9-3 11 15-19-4V0z"/>'+
+ '<linearGradient id="fade"><stop stop-color="#103e33"/><stop offset="1" stop-color="#103e33" stop-opacity="0"/></linearGradient></defs>'+
+ '<circle cx="389" cy="93" r="79" fill="#ffce55"/>'+
+ '<path fill="#fff1ae" d="M312 69h64q-6-5-17-4-6-15-19-7-10-2-15 7-9-1-13 4M431 47h45q-4-4-12-5-8-13-19-1-12 1-14 6"/>'+
+ '<path fill="#699979" d="m75 157 137-30 60-33 10 1 30-15 31 16 32 1 37-26 24 11 24-13 40-12v143H75Z"/>'+
+ '<path fill="#437963" d="M70 164q91-73 221-46T500 84v116H70Z"/>'+
+ forest(145,54,149,7,43,'#275e4c')+
+ '<path fill="#275e4c" d="M75 143q150-12 218-1 67 5 207-23v81H75Z"/>'+
+ '<path fill="#93b659" d="M95 200q69-39 195-45t210-18v63Z"/>'+
+ '<path fill="#d2d775" d="M208 200q36-29 129-36t163-17v53Z"/>'+
+ '<path fill="#407047" d="M196 201q63-9 141-22t163-4v26Z"/>'+
+ forest(451,7,154,10,120,'#103e33')+forest(124,9,180,18,102,'#143f34')+
+ '<path fill="#103e33" d="M0 132q217 14 330 68H0ZM429 200q29-23 71-39v39Z"/>'+
+ '<ellipse cx="388" cy="172" rx="33" ry="3" fill="#637e44"/>'+
+ '<g stroke="#0c382f" stroke-linejoin="round"><path stroke-width="5" d="M406 172V52"/>'+
+ '<path fill="#ff9546" stroke-width="2" d="M407 52l28 8-28 7Z"/>'+
+ '<g fill="none" stroke-width="1.7">'+repeat(9,i=>'<path d="M'+ (383+i*5.75)+' 85Q'+(383+i*5.75)+' 117 406 124"/>')+'</g>'+
+ '<rect x="377" y="77" width="58" height="11" rx="2" stroke-width="3" fill="#ff8638"/>'+
+ '<path d="M375 121h62l-8 19h-46Z" stroke-width="4" fill="none"/>'+
+ '<path d="M378 130h56m-46-9 5 19m6-19 2 19m23-19-5 19m-6-19-2 19" fill="none" stroke-width="2"/></g>'+
+ '<path d="M99 117Q198 15 302 68" fill="none" stroke="#fff4b7" stroke-width="2.2" stroke-dasharray="6 7"/>'+
+ '<g transform="translate(321 75) rotate(19)"><ellipse rx="20" ry="5" fill="#103e33"/><ellipse cy="-2" rx="19" ry="3.5" fill="#fff0b0"/></g>'+
+ '<path fill="url(#fade)" d="M0 0h270v200H0z"/></svg>';
+}
+const art=landscape();
+function hero(content,nav='',kind=''){
+ return '<header class="hero '+kind+'">'+art+'<nav>'+nav+'</nav><div class="headline">'+content+'</div></header>';
+}
+const title=t=>'<h1 tabindex="-1">'+esc(t)+'</h1>';
+const roundsButton=()=>btn('rounds',back+'Rounds');
+const key='ace-card.scorebook.v1';
+const newCourse=()=>({name:'',count:9,pars:Array(18).fill(3)});
+function initial(){
+ return {page:'setup',courses:[newCourse()],course:0,players:[],picked:[],newPlayer:'',rounds:[],open:null};
+}
+let state=initial(),editing=null,confirming='',undo=null,readError='';
+try{
+ const raw=localStorage.getItem(key);
+ if(raw!==null){
+  const saved=JSON.parse(raw);
+  if(!saved.courses?.[saved.course]||!Array.isArray(saved.rounds)||!Array.isArray(saved.players)||!Array.isArray(saved.picked))throw Error('Unrecognized scorebook');
+  state=saved;
+ }
+}catch(e){readError=String(e)}
+function storageError(detail){
+ $('storage').innerHTML='<div>Changes are only in memory. Keep this page open.<small>'+esc(detail)+'</small></div>'+btn('retry','Retry');
+}
+function persist(){
+ try{
+  if(readError)throw Error(readError);
+  localStorage.setItem(key,JSON.stringify(state));
+  $('storage').replaceChildren();
+ }catch(e){storageError(e.message)}
+}
+const course=()=>state.courses[state.course];
+const current=()=>state.rounds.find(r=>r.id===state.open);
+const completed=r=>r.scores.filter(Boolean).length;
+const chosen=()=>state.picked.map(i=>state.players[i].trim());
+function pendingPlayer(){return state.newPlayer.trim()}
+function courseTotal(c){return sum(c.pars.slice(0,c.count))}
+function errorBox(id){return '<p id="'+id+'" class="error" role="alert"></p>'}
+function showError(id,msg,focus){
+ $(id).textContent=msg;
+ if(focus)$(focus)?.focus();
+ $(id).scrollIntoView({block:'nearest'});
+}
+function confirmBlock(message,yes,label){
+ return '<div class="confirm"><p>'+message+'</p><div class="line">'+btn('cancel','Cancel','link')+btn(yes,label,'danger')+'</div></div>';
+}
+function selection(){
+ const c=course();
+ return '<div class="stack"><div>'+field('course','Course name',c.name,'enterkeyhint="next"')+errorBox('courseError')+'</div>'+
+ '<div class="line wrap"><div class="segment">'+[9,18].map(n=>btn('length:'+n,n+' holes','',press(n===c.count))).join('')+'</div><span class="totalpar" id="par">Par '+courseTotal(c)+'</span></div>'+
+ '<div class="kicker parlabel">Par by hole</div><div class="pars">'+repeat(c.count,i=>
+  '<label><b>'+(i+1)+'</b><select '+aria('Hole '+(i+1)+' par')+' data-index="'+i+'">'+repeat(9,n=>'<option '+(n+1===c.pars[i]?'selected':'')+'>'+(n+1)+'</option>')+'</select><span class="'+(c.pars[i]!==3?'different':'')+'">'+c.pars[i]+'</span></label>'
+ )+'</div></div>';
+}
+function courses(){
+ const c=course();
+ const list=state.courses.map((other,i)=>i===state.course?'':'<div class="course">'+btn('select:'+i,'<span>'+esc(other.name.trim()||'Unnamed course')+'</span><small>'+other.count+' holes · Par '+courseTotal(other)+'</small>')+'</div>').join('');
+ const remove=confirming==='course'?confirmBlock('Remove '+esc(c.name.trim()||'this course')+' from your courses? Saved rounds will stay intact.','deleteCourse','Remove course'):'';
+ return '<section><div class="line heading"><h2>Course</h2>'+btn('newCourse','+ New course','link','id="newCourse"'+(c.name.trim()?'':' hidden'))+'</div>'+
+ selection()+(list?'<div class="list">'+list+'</div>':'')+
+ (list||c.name.trim()?'<div class="line">'+(remove||btn('ask:course','Remove course','link danger','id="removeCourse"'))+'</div>':'')+'</section>';
+}
+function roster(){
+ const full=state.picked.length>=4;
+ return '<section class="players"><div class="line heading"><h2>Players</h2><span class="hint" id="count">'+(state.picked.length?state.picked.length+' of 4 selected':'1–4 players')+'</span></div>'+
+ '<div class="list">'+state.players.map((name,i)=>{
+  const checked=state.picked.includes(i);
+  if(editing===i)return '<div class="editing">'+field('rename','Player name',name,'enterkeyhint="done"')+'<div class="line">'+btn('remove:'+i,'Remove player','link danger')+btn('done','Done','link')+'</div></div>';
+  return '<div class="person">'+btn('pick:'+i,'<span class="check">'+(checked?tick:'')+'</span><span>'+esc(name.trim()||'Unnamed player')+'</span>','',press(checked))+
+   btn('rename:'+i,'Edit','link',aria('Edit '+name))+'</div>';
+ }).join('')+'</div>'+
+ (undo?.player?'<div class="line undo"><span>'+esc(undo.player)+' removed</span>'+btn('undo','Undo','link')+'</div>':'')+
+ '<div class="stack" id="entry" '+(full?'hidden':'')+'><div class="add">'+field('player','Player name',state.newPlayer,'enterkeyhint="next"')+btn('add','+ Add')+'</div></div>'+
+ errorBox('playerError')+'<div class="submit">'+btn('start','Start round '+arrow,'primary')+'</div></section>';
+}
+function setup(){
+ return hero(title('New round'),state.rounds.length?roundsButton():'','simple')+'<div class="layout setup">'+courses()+roster()+'</div>';
+}
+function addPlayer(refocus=true){
+ const name=pendingPlayer();
+ if(!name)return showError('playerError','Enter a player name.','player');
+ if(state.picked.length>=4)return showError('playerError','Deselect someone to add another player.');
+ state.picked.push(state.players.push(name)-1);
+ state.newPlayer='';
+ editing=null;
+ if(refocus)render(state.picked.length===4?'start':'player');
+ return true;
+}
+function start(){
+ if(!course().name.trim())return showError('courseError','Name the course before starting.','course');
+ if(pendingPlayer()&&state.picked.length<4)addPlayer(false);
+ if(!state.picked.length)return showError('playerError','Add or select a player to start.','player');
+ if(chosen().some(p=>!p)){
+  editing=state.picked.find(i=>!state.players[i].trim());
+  render('rename');return showError('playerError','Enter a name for each selected player.','rename');
+ }
+ const c=course(),id=Date.now();
+ state.rounds.unshift({id,course:c.name.trim(),pars:c.pars.slice(0,c.count),names:chosen(),
+  scores:Array(c.count).fill(null),drafts:{},hole:0,origin:null,finished:false});
+ state.open=id;
+ go('play');
+}
+function group(r){
+ const names=r.names.map((name,i)=>r.names.filter(n=>n===name).length===1?name:name+' ('+(r.names.slice(0,i+1).filter(n=>n===name).length)+')');
+ return names.map((name,i)=>{
+  const strokes=sum(r.scores.map(row=>row?.[i]||0));
+  const par=sum(r.pars.filter((_,k)=>r.scores[k]));
+  return {name,strokes,delta:strokes-par,i};
+ });
+}
+function scoreWord(n,p){
+ if(n===1)return 'Ace';
+ return ({'-3':'−3','-2':'Eagle','-1':'Birdie',0:'Par',1:'Bogey',2:'Double',3:'Triple'})[n-p]||relative(n-p);
+}
+function scoreRows(r){
+ const h=r.hole,p=r.pars[h];
+ return group(r).map(({name,strokes,delta,i})=>{
+  const n=r.scores[h]?.[i]??r.drafts[h]?.[i]??p;
+  const total=completed(r)?strokes+' total <b class="'+tone(delta)+'">'+relative(delta)+'</b>':'— total';
+  return '<div class="scorer"><div><h3>'+esc(name)+'</h3><div class="running">'+total+'</div></div>'+
+  '<div class="counter">'+btn('minus:'+i,minus,'',aria('Subtract a stroke for '+name)+(n===1?' aria-disabled="true"':''))+
+  '<div class="'+tone(n-p)+'"><strong>'+n+'</strong><small>'+scoreWord(n,p)+'</small></div>'+
+  btn('plus:'+i,plus,'',aria('Add a stroke for '+name))+'</div></div>';
+ }).join('');
+}
+function scorebook(r,live){
+ const played=completed(r),names=group(r),drafts=Object.keys(r.drafts).length;
+ return '<section class="scorebook" id="card"><div class="line heading wrap"><div><h2>Scorecard</h2><small>'+played+' of '+r.pars.length+' recorded</small></div>'+(live?btn('review',played===r.pars.length?'Review & finish':'Review round','link'):'')+'</div>'+
+ '<div class="sheet" style="--n:'+names.length+'"><div class="labels"><span>Hole</span><span>Par</span>'+names.map(p=>{
+  const first=p.name.split(/\s/)[0];
+  const unique=names.filter(x=>x.name.split(/\s/)[0]===first).length===1;
+  return '<span '+aria(p.name)+'>'+esc(names.length>2&&unique&&p.name.length>9?first:p.name)+'</span>';
+ }).join('')+'</div>'+
+ r.pars.map((par,h)=>{
+  const row=r.scores[h],draft=r.drafts[h],active=live&&r.hole===h;
+  const cells='<span>'+(h+1)+'</span><span>'+par+'</span>'+names.map((p,i)=>'<span class="'+(row?tone(row[i]-par):'pending')+'">'+(row?row[i]:draft?draft[i]+'*':'–')+'</span>').join('');
+  return r.finished?'<div class="readonly">'+cells+'</div>':btn('hole:'+h,cells,active?'current':'',aria('Hole '+(h+1)+', par '+par+', '+(row?'recorded':draft?'unrecorded draft':'unplayed')+'. '+names.map((p,i)=>p.name+' '+(row?.[i]??draft?.[i]??'–')).join(', '))+(active?' aria-current="true"':''));
+ }).join('')+
+ '<div class="totals"><span>Total</span><span>'+sum(r.pars.filter((_,h)=>r.scores[h]))+'</span>'+names.map(p=>'<span class="'+tone(p.delta)+'">'+(played?p.strokes+'<small>'+relative(p.delta)+'</small>':'–')+'</span>').join('')+'</div></div>'+
+ (drafts?'<small>* Unrecorded · excluded from totals</small>':'')+
+ '</section>';
+}
+function nextHole(r){
+ for(let d=1;d<r.pars.length;d++){
+  const h=(r.hole+d)%r.pars.length;
+  if(!r.scores[h])return h;
+ }
+ return null;
+}
+function play(){
+ const r=current(),h=r.hole,saved=!!r.scores[h],dest=r.origin??nextHole(r);
+ const action=r.origin!==null?'Back to hole '+(dest+1):dest===null?'review':dest===h+1?'next':'hole '+(dest+1);
+ const label=saved?(r.origin!==null?action:dest===null?'Review round':'Continue to hole '+(dest+1)):r.origin!==null?'Record & return to '+(dest+1):'Record & '+action;
+ const status=saved?'<span>Recorded · edits apply live</span>'+btn('clear','Clear','link danger'):
+  undo?.h===h?'<span>Hole cleared</span>'+btn('undo','Undo','link'):'<span>Unrecorded</span>'+(r.drafts[h]?btn('reset','Reset to par','link'):h&&r.scores[h-1]?btn('previous',back+'Hole '+h,'link'):'');
+ return hero(title('Hole '+(h+1))+'<span class="par">Par '+r.pars[h]+'</span>',roundsButton()+'<p>'+esc(r.course)+'</p>','live')+
+ '<div class="layout"><section class="scoring"><div class="scorehead head"><span>Totals · to par</span><span>Strokes</span></div>'+
+ scoreRows(r)+'<div class="line statusline">'+status+'</div>'+
+ '<div class="submit">'+btn('advance',label+arrow,'primary')+'</div>'+
+ (!saved&&r.origin!==null?btn('return','Back without recording','link'):'')+
+ '</section>'+scorebook(r,true)+'</div><div class="sr" role="status" id="announce"></div>';
+}
+function review(){
+ const r=current(),played=completed(r),missing=r.pars.length-played,drafts=Object.keys(r.drafts).length;
+ const ranked=group(r).sort((a,b)=>a.delta-b.delta);
+ const standings=ranked.map((p,i)=>{
+  const tied=ranked.filter(x=>x.delta===p.delta).length>1;
+  return '<div class="standing"><span class="place">'+(played?(tied?'T':'')+(ranked.findIndex(x=>x.delta===p.delta)+1):'–')+'</span><h3>'+esc(p.name)+'</h3><span>'+(played?p.strokes:'–')+'</span><b class="'+tone(p.delta)+'">'+(played?relative(p.delta):'–')+'</b></div>';
+ }).join('');
+ const message=missing?'<p>'+plural(missing,'hole')+' unrecorded'+(drafts?', including '+plural(drafts,'draft'):'')+'. Only recorded holes count.</p>':'';
+ let controls='';
+ if(r.finished){
+  controls=btn('ask:reopen','Reopen round','secondary');
+ }else{
+  controls=(missing?btn('missing','Play hole '+(r.scores.findIndex(s=>!s)+1)+arrow,'primary'):'')+
+   (played?btn(missing?'ask:finish':'finish',missing?'Finish early':'Finish round',missing?'secondary':'primary'):'');
+ }
+ const prompts={
+  finish:['Finish with '+played+' of '+r.pars.length+' holes? Unrecorded holes stay out of the standings.','finish','Finish early'],
+  reopen:['Reopen '+esc(r.course)+' for scoring? It will move to unfinished rounds.','reopen','Reopen'],
+  delete:['Permanently delete the '+esc(r.course)+' round from '+date(r.id)+' and its scores?','delete','Delete round']
+ };
+ if(prompts[confirming])controls=confirmBlock(...prompts[confirming]);
+ return hero('<div><div class="overline">'+(r.finished?'Finished':'Review')+' · '+date(r.id)+'</div>'+title(r.course)+'</div>',r.finished?roundsButton():btn('resume',back+'Hole '+(r.hole+1)))+
+ '<div class="layout"><section class="summary"><div><div class="line heading"><h2>Standings</h2><small>Strokes · to par</small></div>'+standings+'</div>'+message+controls+
+ (!confirming?btn('ask:delete',r.finished?'Delete round':'Discard round','link danger archiveaction'):'')+'</section>'+scorebook(r,false)+'</div>';
+}
+function rounds(){
+ function list(done){
+  const rs=state.rounds.filter(r=>r.finished===done);
+  if(!rs.length)return '';
+  return '<section><h2 class="heading">'+(done?'Past rounds':'Unfinished')+'</h2><div class="list">'+rs.map(r=>
+   btn('open:'+r.id,'<span><strong>'+esc(r.course)+'</strong><small>'+date(r.id)+' · '+completed(r)+'/'+r.pars.length+' holes</small><small>'+group(r).map(p=>esc(p.name)+(completed(r)?' '+relative(p.delta):'')).join(' · ')+'</small></span><span>'+(done?'View':'Resume')+'</span>','record')
+  ).join('')+'</div></section>';
+ }
+ return hero(title('Rounds'),btn('setup','+ New round'),'simple')+'<div class="layout">'+list(false)+list(true)+'</div>';
+}
+function go(page){
+ state.page=page;editing=null;confirming='';undo=null;
+ render('title');window.scrollTo(0,0);
+}
+function render(focus){
+ const old=document.activeElement,wasInput=old.tagName==='INPUT';
+ const cursor=wasInput?[old.selectionStart,old.selectionEnd]:null;
+ const target=focus||old.dataset.act||old.id;
+ $('app').innerHTML=({setup,play,review,rounds})[state.page]();
+ persist();
+ const el=target==='title'?document.querySelector('h1'):$(target)||document.querySelector('[data-act="'+target+'"]');
+ if(el){
+  el.focus({preventScroll:true});
+  if(cursor&&el.id===old.id)el.setSelectionRange(...cursor);
+  if(focus&&focus!=='title')el.scrollIntoView({block:'nearest'});
+ }
+}
+function adjust(r,i,step){
+ const h=r.hole;
+ const row=r.scores[h]??(r.drafts[h]??=r.names.map(()=>r.pars[h]));
+ row[i]=Math.max(1,row[i]+step);
+ undo=null;
+ render();
+ $('announce').textContent=group(r)[i].name+', '+plural(row[i],'stroke')+', '+scoreWord(row[i],r.pars[h]);
+}
+function act(action){
+ const [a,param]=action.split(':'),i=Number(param),r=current(),h=r?.hole;
+ const c=course();
+ switch(a){
+  case 'retry':
+   try{
+    if(readError&&localStorage.getItem(key)!==null)return storageError('Existing data found. Reload to restore it. In-memory changes would be lost.');
+    readError='';persist();
+   }catch(e){storageError(e.message)}
+   return;
+  case 'rounds': return go('rounds');
+  case 'setup': return go('setup');
+  case 'length': c.count=i;break;
+  case 'newCourse':
+   if(!c.name.trim())return showError('courseError','Name this course before adding another.','course');
+   state.course=state.courses.findIndex(x=>!x.name.trim());
+   if(state.course<0)state.course=state.courses.push(newCourse())-1;
+   confirming='';return render('course');
+  case 'select': state.course=i;confirming='';return render('course');
+  case 'deleteCourse':
+   state.courses.splice(state.course,1);
+   state.course=state.courses.findIndex(x=>!x.name.trim());
+   if(state.course<0)state.course=state.courses.push(newCourse())-1;
+   confirming='';return render('course');
+  case 'add':return addPlayer();
+  case 'pick':
+   if(state.picked.includes(i))state.picked=state.picked.filter(x=>x!==i);
+   else if(state.picked.length<4)state.picked.push(i);
+   else return showError('playerError','Deselect someone before selecting a fifth player.');
+   break;
+  case 'rename':editing=i;render('rename');$('rename').select();return;
+  case 'done':
+   if(!state.players[editing].trim())return showError('playerError','Enter a name or remove this player.','rename');
+   {const row=editing;editing=null;return render('rename:'+row)}
+  case 'remove':
+   undo={player:state.players[i]||'Unnamed player',name:state.players[i],i,pick:state.picked.indexOf(i)};
+   state.players.splice(i,1);
+   state.picked=state.picked.filter(j=>j!==i).map(j=>j>i?j-1:j);
+   editing=null;return render('undo');
+  case 'undo':
+   if(undo?.player){
+    state.players.splice(undo.i,0,undo.name);
+    state.picked=state.picked.map(j=>j>=undo.i?j+1:j);
+    if(undo.pick>=0&&state.picked.length<4)state.picked.splice(undo.pick,0,undo.i);
+   }else if(undo?.h===h)r.scores[h]=undo.row;
+   undo=null;break;
+  case 'start':return start();
+  case 'open':
+   state.open=i;return go(current().finished?'review':'play');
+  case 'plus':return adjust(r,i,1);
+  case 'minus':return adjust(r,i,-1);
+  case 'clear':
+   undo={h,row:r.scores[h]};r.scores[h]=null;return render('undo');
+  case 'reset':delete r.drafts[h];break;
+  case 'previous': return act('hole:'+(h-1));
+  case 'hole':
+   if(r.origin===i||(!r.scores[i]&&i>h))r.origin=null;
+   else if(h!==i&&r.origin===null&&(r.scores[i]||i<h))r.origin=h;
+   r.hole=i;return go('play');
+  case 'advance':
+   if(!r.scores[h])r.scores[h]=r.drafts[h]||r.names.map(()=>r.pars[h]);
+   delete r.drafts[h];
+   r.hole=r.origin??nextHole(r)??h;r.origin=null;
+   return go(r.hole===h?'review':'play');
+  case 'return':
+   r.hole=r.origin;r.origin=null;return go('play');
+  case 'review':return go('review');
+  case 'resume':return go('play');
+  case 'missing':
+   r.hole=r.scores.findIndex(s=>!s);r.origin=null;return go('play');
+  case 'finish':r.finished=true;return go('review');
+  case 'reopen':r.finished=false;return go('play');
+  case 'ask':confirming=param;return render('cancel');
+  case 'cancel':{const origin=confirming;confirming='';return render('ask:'+origin)}
+  case 'delete':
+   state.rounds=state.rounds.filter(x=>x!==r);state.open=null;
+   return go(state.rounds.length?'rounds':'setup');
+ }
+ render();
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('button[data-act]');
+ if(button&&button.getAttribute('aria-disabled')!=='true')act(button.dataset.act);
+});
+document.addEventListener('input',e=>{
+ const val=e.target.value;
+ if(e.target.id==='course'){
+  course().name=val;
+  if(confirming==='course'){confirming='';render('course');}$('courseError').textContent='';
+  $('newCourse').hidden=!val.trim();
+ }else if(e.target.id==='player'){
+  state.newPlayer=val;$('playerError').textContent='';
+ }else if(e.target.id==='rename'){
+  state.players[editing]=val;$('playerError').textContent='';
+ }else return;
+ persist();
+});
+document.addEventListener('change',e=>{
+ if(e.target.tagName!=='SELECT')return;
+ const select=e.target,n=+select.value;
+ course().pars[+select.dataset.index]=n;
+ select.nextElementSibling.textContent=n;
+ select.nextElementSibling.className=n===3?'':'different';
+ $('par').textContent='Par '+courseTotal(course());persist();
+});
+document.addEventListener('keydown',e=>{
+ if(e.isComposing)return;
+ if(e.key==='Escape'&&confirming)act('cancel');
+ if(e.key==='Enter'&&e.target.tagName==='INPUT'){
+  e.preventDefault();
+  if(e.target.id==='player')act('add');
+  if(e.target.id==='course')(state.picked.length===4?document.querySelector('[data-act="start"]'):$('player')).focus();
+  if(e.target.id==='rename')act('done');
+ }
+});
+render();
+</script>
+</body>
+</html>

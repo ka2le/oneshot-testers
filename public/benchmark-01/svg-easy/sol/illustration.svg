@@ -1,0 +1,148 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="800" viewBox="0 0 1200 800">
+<defs>
+ <linearGradient id="bg" x2="0" y2="1"><stop stop-color="#e4e9e9"/><stop offset="1" stop-color="#faf6ed"/></linearGradient>
+ <radialGradient id="halo"><stop stop-color="#fffdf5"/><stop offset="1" stop-color="#fffdf5" stop-opacity="0"/></radialGradient>
+ <radialGradient id="shadow"><stop stop-color="#15252c" stop-opacity=".49"/><stop offset=".65" stop-color="#33414a" stop-opacity=".19"/><stop offset="1" stop-color="#33414a" stop-opacity="0"/></radialGradient>
+ <linearGradient id="red" x1=".2" y1="0" x2=".55" y2="1"><stop stop-color="#ff755f"/><stop offset=".25" stop-color="#f63027"/><stop offset=".57" stop-color="#d70c18"/><stop offset=".84" stop-color="#ab0618"/><stop offset="1" stop-color="#510d1a"/></linearGradient>
+ <linearGradient id="hood" x1=".3" y1="0" x2=".65" y2="1"><stop stop-color="#ff9b7b"/><stop offset=".14" stop-color="#ff543c"/><stop offset=".5" stop-color="#f82720"/><stop offset=".8" stop-color="#d61020"/><stop offset="1" stop-color="#ff5943"/></linearGradient>
+ <linearGradient id="side" x1=".4" y1="0" x2=".6" y2="1"><stop stop-color="#ff7052"/><stop offset=".24" stop-color="#e92722"/><stop offset=".5" stop-color="#bd101c"/><stop offset=".75" stop-color="#e41a24"/><stop offset="1" stop-color="#5e1020"/></linearGradient>
+ <linearGradient id="nose" x2=".15" y2="1"><stop stop-color="#ff4f3b"/><stop offset=".35" stop-color="#df1722"/><stop offset="1" stop-color="#7e071a"/></linearGradient>
+ <linearGradient id="glass" x1="0" y1="0" x2=".75" y2="1"><stop stop-color="#728d98"/><stop offset=".32" stop-color="#2f4958"/><stop offset=".65" stop-color="#112936"/><stop offset="1" stop-color="#07131c"/></linearGradient>
+ <linearGradient id="glassShine" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5f1ed" stop-opacity=".7"/><stop offset=".4" stop-color="#bdd8dc" stop-opacity=".12"/><stop offset="1" stop-color="#bdd8dc" stop-opacity="0"/></linearGradient>
+ <linearGradient id="black" x2=".3" y2="1"><stop stop-color="#26323b"/><stop offset=".45" stop-color="#0a1219"/><stop offset="1" stop-color="#02070c"/></linearGradient>
+ <linearGradient id="metal" x2="1" y2="1"><stop stop-color="#eef4f3"/><stop offset=".25" stop-color="#a9b5b9"/><stop offset=".45" stop-color="#3c4a55"/><stop offset=".6" stop-color="#d4dddc"/><stop offset="1" stop-color="#46555d"/></linearGradient>
+ <linearGradient id="tire" x2="1" y2=".3"><stop stop-color="#080b10"/><stop offset=".3" stop-color="#2c3238"/><stop offset=".55" stop-color="#10171e"/><stop offset="1" stop-color="#03070c"/></linearGradient>
+ <linearGradient id="lamp" x2="0" y2="1"><stop stop-color="#f7ffff"/><stop offset=".32" stop-color="#c6e8ed"/><stop offset=".5" stop-color="#566d7a"/><stop offset="1" stop-color="#0d202e"/></linearGradient>
+ <pattern id="mesh" width="13" height="10" patternUnits="userSpaceOnUse" patternTransform="skewX(-18)"><path d="M0 5 3 0H10L13 5 10 10H3Z" fill="none" stroke="#4b5358" stroke-width=".7"/></pattern>
+ <g id="wheel">
+  <ellipse rx="76" ry="96" fill="url(#tire)"/>
+  <ellipse rx="71" ry="91" fill="none" stroke="#3a4249" stroke-width="1.3"/>
+  <path d="M-48-70C-75-36-80 22-53 68M-55-64C-75-25-73 26-57 56" fill="none" stroke="#667078" stroke-opacity=".25"/>
+  <ellipse rx="59" ry="78" fill="#03070b" stroke="#64747e" stroke-width="3"/>
+  <ellipse rx="53" ry="71" fill="#38434b"/>
+  <ellipse rx="48" ry="64" fill="#657078"/>
+  <g fill="#252f36">
+   <circle cx="-24" cy="-42" r="2"/><circle cx="-33" cy="-29" r="2"/><circle cx="-39" cy="-13" r="2"/><circle cx="-39" cy="8" r="2"/><circle cx="-31" cy="32" r="2"/><circle cx="-21" cy="46" r="2"/><circle cx="15" cy="-49" r="2"/><circle cx="29" cy="-35" r="2"/><circle cx="38" cy="-11" r="2"/><circle cx="34" cy="23" r="2"/><circle cx="20" cy="45" r="2"/>
+  </g>
+  <path d="M27-46C42-45 47-24 44-1L31 12 23-8Z" fill="#ee302b"/>
+  <g fill="#0c161e" stroke="url(#metal)" stroke-width="3" stroke-linejoin="round">
+   <path d="M-7-8-16-67-2-73 8-14 3-2Z"/>
+   <path d="M8-7 42-49 51-32 19 5 6 8Z"/>
+   <path d="M13 8 49 30 39 48 6 21 3 8Z"/>
+   <path d="M3 16 6 72-9 72-11 19-4 5Z"/>
+   <path d="M-10 9-44 44-52 27-22 0-8-6Z"/>
+   <path d="M-11-3-50-25-42-43-15-17-2-9Z"/>
+  </g>
+  <ellipse rx="15" ry="20" fill="#26333d" stroke="#a4b2b8" stroke-width="2"/>
+  <ellipse rx="6" ry="8" fill="#b2bdbe"/>
+  <g fill="#d5dedf"><circle cx="0" cy="-13" r="2"/><circle cx="9" cy="-5" r="2"/><circle cx="6" cy="11" r="2"/><circle cx="-7" cy="10" r="2"/><circle cx="-9" cy="-5" r="2"/></g>
+ </g>
+</defs>
+<!-- A quiet sweep of road holds the coupe in space. -->
+<path fill="url(#bg)" d="M0 0H1200V800H0Z"/>
+<ellipse cx="639" cy="312" rx="638" ry="341" fill="url(#halo)"/>
+<path d="M0 632 1200 449V452L0 640Z" fill="#c1cdcd" opacity=".26"/>
+<path d="m0 713 1200-211v4L0 724Z" fill="#fff" opacity=".55"/>
+<ellipse cx="645" cy="613" rx="495" ry="86" transform="rotate(-8 645 613)" fill="url(#shadow)"/>
+<ellipse cx="667" cy="601" rx="377" ry="38" transform="rotate(-10 667 601)" fill="#1a2631" opacity=".18"/>
+<ellipse cx="709" cy="651" rx="71" ry="10" fill="#19232b" opacity=".20"/>
+<ellipse cx="992" cy="530" rx="48" ry="7" fill="#19232b" opacity=".16"/>
+<ellipse cx="293" cy="602" rx="43" ry="6" fill="#19232b" opacity=".13"/>
+<!-- Far wheels and underside. -->
+<g transform="translate(295 527) rotate(-8) scale(.71 .84)"><use href="#wheel"/></g>
+<path d="M259 539 667 619 1026 478 1027 417 599 405Z" fill="#080e15"/>
+<g transform="translate(995 458) rotate(13) scale(.66 .78)"><use href="#wheel"/></g>
+<!-- Main continuous body, roof and rear haunch. -->
+<path d="M187 484Q200 450 250 430L472 355Q503 347 532 329L637 257Q661 241 703 241L792 247Q829 249 852 273L930 353Q991 358 1025 391L1052 428 1048 476 1026 495 1037 455Q1043 405 1008 391 971 379 947 411L913 492 783 568Q765 482 715 476 661 465 625 533L610 604 234 553Q201 547 192 528Z" fill="url(#red)" stroke="#790f1b" stroke-width="2"/>
+<!-- Roof skin with a narrow crisp highlight. -->
+<path d="M533 333 642 260Q661 248 703 249L790 255Q819 258 838 277L864 309 821 294 697 268Q665 261 636 277L559 337Z" fill="url(#hood)"/>
+<path d="m579 310 66-48q19-11 56-10l87 7q24 2 41 16" fill="none" stroke="#ffb49a" stroke-width="3"/>
+<!-- Windshield with subtly curved cowl and clear raked perspective. -->
+<path d="M501 359 633 281Q652 270 675 274L796 297 747 388Q617 360 501 359Z" fill="#6b121c"/>
+<path d="M519 353 641 286Q653 279 672 283L781 302 738 375Q628 355 519 353Z" fill="url(#glass)" stroke="#111c26" stroke-width="4"/>
+<path d="m526 350 117-61q10-6 28-3l102 18-12 21-111-21Z" fill="url(#glassShine)"/>
+<path d="m565 347 97-55 56 10-88 50Z" fill="#c9e2e1" opacity=".11"/>
+<path d="m652 359 68 10m-91-12 21-4 54 11" fill="none" stroke="#08121b" stroke-width="3" stroke-linecap="round"/>
+<!-- Side glass, pillar, and the rear quarter window. -->
+<path d="m804 300 33 11 80 68-141 28Z" fill="#3a1420"/>
+<path d="m813 306 23 14 67 58-117 21Z" fill="url(#glass)" stroke="#17212b" stroke-width="3"/>
+<path d="m817 309 18 13 61 54-22 4Z" fill="#9fbac0" opacity=".24"/>
+<path d="m851 334 7 3 31 45-10 2Z" fill="#141c25"/>
+<path d="m797 397 66-12-34-69Z" fill="#0c1e2b" opacity=".45"/>
+<path d="m785 401 121-22" stroke="#ff8e72" stroke-width="2"/>
+<!-- Sculpted hood and shoulders. -->
+<path d="M251 432 493 359Q621 361 748 389L628 504Q421 468 251 458Z" fill="url(#hood)"/>
+<path d="M251 432 487 360 524 363 350 427 307 460 251 458Z" fill="#ff7156"/>
+<path d="M310 453 494 376 522 378 369 447 355 467Z" fill="#b30a1b" opacity=".53"/>
+<path d="m366 446 165-65 127 17-64 78Z" fill="#fa3c2a" opacity=".68"/>
+<path d="m599 482 100-89 45-2-114 108Z" fill="#ff9b7a" opacity=".6"/>
+<path d="M256 434 489 361Q613 362 743 389" fill="none" stroke="#ffbd99" stroke-width="2"/>
+<path d="M303 459Q439 463 627 501" fill="none" stroke="#ac111d" stroke-width="1.7"/>
+<path d="m343 426 140-53m121 100 90-77" fill="none" stroke="#ffae89" stroke-width="1.5" opacity=".7"/>
+<!-- Front lighting pockets. -->
+<path d="M207 456 289 444 352 464 336 492 230 478Z" fill="#8c101e"/>
+<path d="m216 458 72-8 52 16-10 18-97-12Z" fill="#101d28" stroke="#ec8577" stroke-width="1.4"/>
+<path d="m223 459 62-5 43 12-6 6-84-5Z" fill="url(#lamp)"/>
+<path d="m227 459 57-3 43 11" fill="none" stroke="#f1ffff" stroke-width="3"/>
+<path d="m243 469 72 8" stroke="#b2d8e6" stroke-width="2"/>
+<path d="m484 483 118 4 41 13-27 37-118-24Z" fill="#8d111c"/>
+<path d="m494 486 109 7 29 10-22 25-107-20Z" fill="#101e2b" stroke="#ef9a89" stroke-width="1.4"/>
+<path d="m500 489 100 7 22 8-9 8-104-14Z" fill="url(#lamp)"/>
+<path d="m503 491 96 8 20 7" fill="none" stroke="#f0ffff" stroke-width="4"/>
+<path d="m512 504 92 16m-77-16 5 9m15-7 5 9m15-6 5 9m15-6 4 9" stroke="#9bb8c6" stroke-width="1.5"/>
+<!-- Nose curvature and deep intake openings. -->
+<path d="m195 477 35 7 103 16q82-3 151 25l130 16-4 63-372-48q-35-8-45-30Z" fill="url(#nose)"/>
+<path d="m193 480 39 4 101 17q85 0 153 26l126 16" fill="none" stroke="#ff7459" stroke-width="2"/>
+<path d="m331 511 150 23 59 9-11 43-209-34Z" fill="#630d18" stroke="#ed3b37" stroke-width="2"/>
+<path d="m341 520 132 21 54 9-9 28-188-29Z" fill="url(#black)"/>
+<path d="m341 520 132 21 54 9-9 28-188-29Z" fill="url(#mesh)" opacity=".65"/>
+<path d="m342 523 176 29m-182-17 182 27" fill="none" stroke="#5d6670" opacity=".4"/>
+<path d="m210 494 84 14-9 40-57-10q-18-8-18-21Z" fill="#700b18"/>
+<path d="m219 502 65 11-7 27-44-9q-13-4-14-14Z" fill="url(#black)"/>
+<path d="m227 510 47 8m-44 1 43 7m-40 1 37 6" stroke="#515960" stroke-width="2"/>
+<path d="m555 544 43 5-2 41-53-8Z" fill="#111821"/>
+<path d="m561 552 29 4m-31 6 30 4m-33 6 32 4" stroke="#53535b" stroke-width="2"/>
+<path d="m199 535 35 10 368 54 14-3-5 16-379-53-31-12Z" fill="#111923"/>
+<path d="m229 547 369 54" stroke="#68717a" stroke-width="1.4" opacity=".75"/>
+<path d="m329 550-5 7m193 24-2 7" stroke="#0d151e" stroke-width="4"/>
+<!-- Forward flank and graceful rising belt line. -->
+<path d="m631 503 116-114 170-20q57-5 100 23-38-9-65 20-21 25-33 77L783 570q-8-78-47-94-48-21-85 25Z" fill="url(#side)"/>
+<path d="m638 503 119-103 170-25q54-2 85 17" fill="none" stroke="#ffb194" stroke-width="2.5"/>
+<path d="m771 421 159-30q16-2 29-1-26 13-41 37L786 484Z" fill="#ff684a" opacity=".74"/>
+<path d="m779 435 125-30-13 22-102 44Z" fill="#ff9b72" opacity=".35"/>
+<!-- Door shutline follows the perspective, with a small flush handle. -->
+<path d="m780 408 130-24q16 26 0 69l-18 50-100 55" fill="none" stroke="#7c1421" stroke-width="1.7"/>
+<path d="m795 420 23-5 1 5-23 5Z" fill="#6e1820"/>
+<path d="m795 419 22-5" stroke="#ffae8b" stroke-width="1.3"/>
+<!-- Air channel behind the front arch. -->
+<path d="m798 486 95-41-22 53-73 49q8-30 0-61Z" fill="#a40c1b"/>
+<path d="m808 491 70-32-16 34-56 39Z" fill="#111923"/>
+<path d="m808 491 71-32-21 20-50 30Z" fill="#3f343b"/>
+<path d="m806 529 56-36 13-28" fill="none" stroke="#ff4b3b" stroke-width="2"/>
+<path d="m786 568 136-79-9 21-126 76Z" fill="#161c26"/>
+<path d="m795 568 116-68" stroke="#e86c60" stroke-width="2"/>
+<!-- Rear lip, discrete marker and rear wheel arch lip. -->
+<path d="m971 366 51 18 20 21-50-21-34-3Z" fill="#ff7855"/>
+<path d="m1028 401 17 17-2 11-13-10Z" fill="#650f22"/>
+<path d="m1033 406 8 10" stroke="#ffa66f" stroke-width="3"/>
+<path d="M921 490Q937 399 976 389q44-12 63 39" fill="none" stroke="#791321" stroke-width="5"/>
+<path d="M925 478Q943 402 976 394q38-11 56 26" fill="none" stroke="#ff7554" stroke-width="2"/>
+<!-- Front tire sits below the high, taut fender. -->
+<g transform="translate(708 565) rotate(13)"><use href="#wheel"/></g>
+<path d="M615 582Q622 503 668 477q37-23 70-1 35 21 44 87l-7 19q-5-67-37-94-30-25-63-4-40 22-48 91l-4 23-13 6Z" fill="url(#side)"/>
+<path d="M621 563Q632 501 669 480q37-21 68 1 28 20 39 72" fill="none" stroke="#ff8b67" stroke-width="2.5"/>
+<path d="M630 563Q638 507 675 487q29-17 55 2 31 24 37 74" fill="none" stroke="#6e111f" stroke-width="3"/>
+<!-- Mirror on its small aerodynamic pedestal. -->
+<path d="m749 401 21-14 13 9-21 15Z" fill="#1b1d26"/>
+<path d="m746 386q-6-14 3-20l36-5q17 1 22 12l-8 17-32 6Z" fill="url(#red)" stroke="#871622" stroke-width="1.4"/>
+<path d="m754 369 29-3q10 1 16 8l-35 6Z" fill="#ff8668"/>
+<path d="m752 383 16 9 28-5 7-10-33 8Z" fill="#1b2630"/>
+<path d="m755 380 31-4" stroke="#ffd0a4" stroke-width="1.5"/>
+<!-- Fine hand-finished accents: bonnet badge, tow aperture, and fender vents. -->
+<path d="m433 473 9 1-3 9-5-1Z" fill="#d8c99a" stroke="#87221e" stroke-width=".8"/>
+<path d="m435 476 4 1-2 3Z" fill="#3c2730"/>
+<path d="m661 457 33-27m-26 32 33-28m-26 33 33-28" fill="none" stroke="#7f1722" stroke-width="3.5" stroke-linecap="round"/>
+<path d="m661 455 31-25m-24 30 31-26m-24 31 31-26" fill="none" stroke="#ff9c78" stroke-width="1"/>
+<ellipse cx="575" cy="565" rx="5" ry="6" fill="none" stroke="#92313b" stroke-width="1.3"/>
+</svg>
+

@@ -27,7 +27,7 @@ try {
     page.on("pageerror", (error) => errors.push(error.message));
     await page.goto(`http://127.0.0.1:${server.address().port}/oneshot-testers/`);
     const tabs = page.getByRole("group", { name: "Archive view" });
-    assert.deepEqual(await tabs.getByRole("button").allTextContents(), ["Games", "Models", "New"]);
+    assert.deepEqual(await tabs.getByRole("button").allTextContents(), ["Games", "Others", "Models", "New"]);
     await tabs.getByRole("button", { name: "Models", exact: true }).focus();
     await page.keyboard.press("Tab");
     assert.equal(await page.evaluate(() => document.activeElement.textContent.trim()), "New");

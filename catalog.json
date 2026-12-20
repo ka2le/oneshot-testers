@@ -1,4 +1,28 @@
 {
+  "benchmark-01/lane-tap/astra/index.html": {
+    "game": "Lane Tap",
+    "family": "OpenAI",
+    "model": "Astra 6.3",
+    "variant": "Benchmark 01"
+  },
+  "benchmark-01/lane-tap/sol/index.html": {
+    "game": "Lane Tap",
+    "family": "OpenAI",
+    "model": "Sol 6.1",
+    "variant": "Benchmark 01"
+  },
+  "benchmark-01/lane-tap/terra/index.html": {
+    "game": "Lane Tap",
+    "family": "OpenAI",
+    "model": "Terra 6.1",
+    "variant": "Benchmark 01"
+  },
+  "benchmark-01/lane-tap/luna/index.html": {
+    "game": "Lane Tap",
+    "family": "OpenAI",
+    "model": "Luna 6",
+    "variant": "Benchmark 01"
+  },
   "beachrun/index.html": {
     "game": "BeachRun",
     "family": "OpenAI",
@@ -33,6 +57,16 @@
     "game": "TowerGrill Defence",
     "family": "OpenAI",
     "model": "Astra 6.3"
+  },
+  "thornveil/index.html": {
+    "game": "Thornveil",
+    "family": "OpenAI",
+    "model": "GPT-6"
+  },
+  "bloomfall/index.html": {
+    "game": "Bloomfall",
+    "family": "OpenAI",
+    "model": "GPT-6"
   },
   "hack-the-internet.html": {
     "game": "Hack The Internet",

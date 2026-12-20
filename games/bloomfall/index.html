@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no"
+    />
+    <meta name="theme-color" content="#193542" />
+    <title>Bloomfall · The Living Keep</title>
+    <link rel="stylesheet" href="../bloomtrail/style.css" />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      width="0"
+      height="0"
+      style="position: absolute"
+      aria-hidden="true"
+    >
+      <defs>
+        <symbol id="portrait" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="50" fill="#418079" />
+          <path fill="#7fbda1" d="M0 37L24 0H63L99 70 45 100Z" />
+          <path fill="#b9e897" d="M2 32L31 5 64 1 36 42Z" />
+          <path fill="#385262" stroke="#31303e" stroke-width="3" d="M10 100L20 77 48 69 84 75 96 100Z" />
+          <path fill="#9e2931" stroke="#632d32" stroke-width="3" d="M76 79L48 98 18 85 1 68 20 69Z" />
+          <path fill="#ff6831" d="M23 77L83 67 72 87 49 92 27 87Z" />
+          <path
+            fill="#ef4429"
+            stroke="#663037"
+            stroke-linejoin="round"
+            stroke-width="3"
+            d="M15 57L21 40 14 15 38 25 57 21 73 25 85 12 86 39 92 57 84 73 60 81 31 79 16 70Z"
+          />
+          <path fill="#ff9a49" d="M19 22L37 31 54 23 70 30 55 38 28 44Z" />
+          <path fill="#c5372e" d="M29 40L42 77 21 70 16 55ZM75 30L83 19 82 39Z" />
+          <path fill="#ffcc5e" d="M31 59Q36 34 63 33Q87 34 90 59L82 73 65 79 43 75Z" />
+          <path fill="#30263a" d="M35 60Q36 41 61 39Q83 38 88 59L81 72 63 76 43 73Z" />
+          <path fill="#482c41" d="M40 68L46 53 69 50 86 57 81 70 58 76Z" />
+          <g fill="#fff493">
+            <ellipse cx="55" cy="59" rx="3.6" ry="7.5" />
+            <ellipse cx="77" cy="56" rx="3.3" ry="7" />
+          </g>
+          <path stroke="#316554" stroke-width="3" d="M51 26L45 9" />
+          <path
+            fill="#bded63"
+            stroke="#42784b"
+            stroke-width="1.8"
+            d="M49 17Q31 20 29 6Q43 4 49 17M49 17Q51 2 68 4Q64 18 49 17"
+          />
+          <path fill="#ffef91" d="M59 22L65 32 59 42 53 32ZM60 79L68 88 60 98 52 88Z" />
+          <path fill="#36bdaf" d="M60 83L64 88 60 93 56 88Z" />
+        </symbol>
+        <symbol id="menu" viewBox="0 0 32 32" stroke="currentColor" stroke-width="3" stroke-linecap="round">
+          <path d="M6 8H26M6 16H26M6 24H26" />
+        </symbol>
+        <symbol
+          id="closeIcon"
+          viewBox="0 0 32 32"
+          stroke="currentColor"
+          stroke-width="3"
+          stroke-linecap="round"
+        >
+          <path d="M7 7L25 25M7 25L25 7" />
+        </symbol>
+      </defs>
+    </svg>
+    <canvas id="vista" aria-hidden="true"></canvas>
+    <canvas
+      id="field"
+      aria-label="Bloomfall. Move with the left and right arrows or A and D. Hold Space to jump. On touchscreens drag on the left and press on the right."
+    ></canvas>
+    <canvas id="fx"></canvas>
+    <div id="shade"></div>
+    <main id="hud">
+      <div id="vitals" aria-label="Creatures fed">
+        <span id="portraitRing"
+          ><svg><use href="#portrait" /></svg
+        ></span>
+        <span id="count"
+          ><svg viewBox="0 0 32 32" fill="#ffb693">
+            <circle cx="5" cy="12" r="3.6" />
+            <ellipse cx="12" cy="6" rx="3.3" ry="4.4" />
+            <ellipse cx="21" cy="6" rx="3.3" ry="4.4" />
+            <circle cx="28" cy="12" r="3.6" />
+            <path d="M5 24Q4 21 12 14Q16 10 20 14L27 21Q30 29 23 29Q16 26 9 29Q5 29 5 24Z" /></svg
+          ><b></b
+        ></span>
+      </div>
+      <div id="zone">
+        <h1></h1>
+        <div id="depth"></div>
+      </div>
+      <div id="tools">
+        <button id="map" class="round" data-panel="map" aria-label="Travel map" data-help="Map · M">
+          <canvas width="256" height="256"></canvas>
+        </button>
+        <button id="pause" class="round" data-panel="menu" aria-label="Pause" data-help="Pause · Esc">
+          <svg><use href="#menu" /></svg>
+        </button>
+      </div>
+      <div id="wish"></div>
+      <div id="pointer" hidden></div>
+      <div id="hint"></div>
+      <div id="notice" role="status" hidden></div>
+      <div id="tip" role="tooltip" hidden></div>
+    </main>
+    <dialog id="panel" aria-labelledby="heading">
+      <header>
+        <h2 id="heading"></h2>
+        <button id="close" aria-label="Close">
+          <svg><use href="#closeIcon" /></svg>
+        </button>
+      </header>
+      <section></section>
+    </dialog>
+    <div id="error" hidden>
+      Bloomfall needs WebGL 2. Enable hardware acceleration or try another browser, then reload.
+    </div>
+    <script>
+      if (!document.createElement('canvas').getContext('webgl2'))
+        document.querySelector('#error').hidden = false
+    </script>
+    <script src="../bloomtrail/vendor/three.min.js"></script>
+    <script src="../bloomtrail/bestiary.js"></script>
+    <script src="../bloomtrail/world.js"></script>
+    <script src="../bloomtrail/mesh.js"></script>
+    <script src="../bloomtrail/land.js"></script>
+    <script src="../bloomtrail/groves.js"></script>
+    <script src="../bloomtrail/actors.js"></script>
+    <script src="../bloomtrail/audio.js"></script>
+    <script src="kingdom.js"></script>
+    <script src="motion.js"></script>
+    <script src="game.js"></script>
+    <script src="garden.js"></script>
+    <script src="traps.js"></script>
+    <script src="vista.js"></script>
+    <script src="canopy.js"></script>
+    <script src="view.js"></script>
+    <script src="hud.js"></script>
+    <script src="input.js"></script>
+  </body>
+</html>

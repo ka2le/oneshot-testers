@@ -72,6 +72,7 @@ try {
     await page.locator("#variant").fill("Second attempt");
     assert.match(await page.locator("#credit").innerText(), /Qwen3.6.*Second attempt/);
     await page.reload();
+    await page.waitForFunction(() => !document.querySelector("#publish-site").disabled);
     assert.equal(await page.locator("#variant").inputValue(), "Second attempt");
     record(size, "model version and game build retain separate draft values");
     await page.locator("#files").setInputFiles(packageFiles);

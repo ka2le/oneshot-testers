@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from "react";
 import ReactDOM from "react-dom/client";
 import "./styles.css";
 import { PasteDialog, CompareWorkspace } from "./Workspaces";
+import { Others, TestFilters, categories } from "./Others";
 import {
   games,
   filterGames,
@@ -119,11 +120,14 @@ function Card({ title, subtitle, color, rows, rowColor, selected, toggleCompare,
 
 function App() {
   const [mode, setMode] = useState(
-    ["model", "new"].includes(initial.get("view")) ? initial.get("view") : "game",
+    ["model", "new", "others"].includes(initial.get("view")) ? initial.get("view") : "game",
   );
+  const others = mode === "others";
+  const [category, setCategory] = useState(categories.has(initial.get("type")) ? initial.get("type") : "");
+  const [testSearch, setTestSearch] = useState(others ? initial.get("q") || "" : "");
   const [family, setFamily] = useState(initial.get("family") || "");
   const [model, setModel] = useState(initial.get("model") || "");
-  const [search, setSearch] = useState(initial.get("q") || "");
+  const [search, setSearch] = useState(others ? "" : initial.get("q") || "");
   const [paste, setPaste] = useState(false);
   const [htmlDraft, setHtmlDraft] = useState("");
   const [selected, setSelected] = useState(() => [...new Set(initial.getAll("compare"))].filter((id) => games.some((g) => g.id === id)).slice(0, 2));
@@ -136,6 +140,7 @@ function App() {
   );
 
   const cards = useMemo(() => {
+    if (mode === "others") return [];
     if (mode === "new") {
       return [...filtered]
         .sort((a, b) => Date.parse(b.addedAt) - Date.parse(a.addedAt) || byName(a.file, b.file))
@@ -162,12 +167,13 @@ function App() {
   useEffect(() => {
     const params = new URLSearchParams();
     if (mode !== "game") params.set("view", mode);
-    for (const [key, value] of Object.entries({ family, model, q: search }))
+    const filters = others ? { type: category, q: testSearch } : { family, model, q: search };
+    for (const [key, value] of Object.entries(filters))
       if (value) params.set(key, value);
     for (const id of selected) params.append("compare", id);
     const query = params.toString();
     history.replaceState(null, "", query ? `?${query}` : location.pathname);
-  }, [mode, family, model, search, selected]);
+  }, [mode, others, category, testSearch, family, model, search, selected]);
 
   const pickFamily = (name) => {
     setFamily(family === name && !model ? "" : name);
@@ -194,8 +200,8 @@ function App() {
           type="search"
           placeholder="Search"
           aria-label="Search"
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
+          value={others ? testSearch : search}
+          onChange={(e) => (others ? setTestSearch : setSearch)(e.target.value)}
         />
         <button
           className="ghost"
@@ -210,6 +216,7 @@ function App() {
       </header>
 
       <div className="layout">
+        {others ? <TestFilters category={category} onChange={setCategory} /> : <>
         <nav className="models" aria-label="Models">
           <button
             className="fam"
@@ -284,6 +291,7 @@ function App() {
           )}
         </div>
 
+        </>}
         <main>
           <div className="toolbar">
             <div className="tabs" role="group" aria-label="Archive view">
@@ -292,6 +300,9 @@ function App() {
                 onClick={() => setMode("game")}
               >
                 Games
+              </button>
+              <button aria-pressed={others} onClick={() => setMode("others")}>
+                Others
               </button>
               <button
                 aria-pressed={mode === "model"}
@@ -306,7 +317,13 @@ function App() {
                 New
               </button>
             </div>
-            {(family || model || search) && (
+            {others && <span className="test-context">Benchmark 01 · High effort</span>}
+            {others && testSearch && (
+              <button className="clear" onClick={() => setTestSearch("")}>
+                “{testSearch}” × <span className="sr-only">Clear search</span>
+              </button>
+            )}
+            {!others && (family || model || search) && (
               <button
                 className="clear"
                 onClick={() => {
@@ -324,6 +341,7 @@ function App() {
             )}
           </div>
 
+          {others ? <Others category={category} search={testSearch} /> : <>
           <div className="grid">
             {cards.map((card) =>
               mode !== "model" ? (
@@ -353,6 +371,7 @@ function App() {
             )}
           </div>
           {!cards.length && <p className="empty">Nothing found.</p>}
+          </>}
         </main>
       </div>
 
