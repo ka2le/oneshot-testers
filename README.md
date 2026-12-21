@@ -1,5 +1,7 @@
 # OneShots
 
+[Ventback](https://ka2le.github.io/oneshot-testers/?view=others&type=3d) compares GPT-6.3 Astra with six High subagents and one Extra High thread. Open either animated GLB in 3D and drag or use the arrow keys to rotate. Pinch, scroll or use +/− to zoom. The viewer loads Three.js and the selected model on demand. Movies include studio-only effects such as vapor and extra lighting. Each result includes the original portrait and angle sheet, a revision movie and a ZIP of the rebuild scripts and notes.
+
 [Others](https://ka2le.github.io/oneshot-testers/?view=others) contains Benchmark 01. Use SVG, Sound, Code or UI to compare the four models on each prompt. The letters reflect the original shuffle for each task. The source viewer loads files as text. Music and effects load on demand and playing a new sound pauses the previous one.
 
 The eight prompts and mappings live in `src/benchmark.json`. Artwork, WAVs, generators, solutions, Ace Card and mobile previews live in `public/benchmark-01/`. The Luna and Terra scorecards use distinct storage keys because the originals shared a key with incompatible saves. Lane Tap opens the regular entries in `games/benchmark-01/` and all credits use their model names. After a build, run `node qa/others-view.mjs` to check the full set.

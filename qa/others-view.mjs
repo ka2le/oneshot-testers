@@ -28,8 +28,8 @@ try {
   await button("Others").focus();
   await page.keyboard.press("Enter");
   await page.waitForURL(/view=others/);
-  assert.equal(await page.locator(".test").count(), 8);
-  assert.equal(await page.locator(".test-credit").count(), 32);
+  assert.equal(await page.locator(".test").count(), 9);
+  assert.equal(await page.locator(".test-credit").count(), 34);
   for (const task of await page.locator(".test").all()) {
     await task.getByRole("button", { name: /Prompt/ }).click();
     assert((await task.locator(".test-prompt:visible").innerText()).length > 300);

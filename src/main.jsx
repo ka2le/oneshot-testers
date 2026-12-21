@@ -317,7 +317,6 @@ function App() {
                 New
               </button>
             </div>
-            {others && <span className="test-context">Benchmark 01 · High effort</span>}
             {others && testSearch && (
               <button className="clear" onClick={() => setTestSearch("")}>
                 “{testSearch}” × <span className="sr-only">Clear search</span>

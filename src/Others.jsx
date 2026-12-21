@@ -2,10 +2,11 @@ import React, { useEffect, useRef, useState } from "react";
 import { games, ringColor } from "./games";
 import { Modal } from "./Workspaces";
 import benchmark from "./benchmark.json";
+import { ventback, VentbackResult, VentbackViewer } from "./Ventback";
 import "./others.css";
 
 export const categories = new Map([
-  ["", "All"], ["svg", "SVG"], ["audio", "Sound"], ["code", "Code"], ["ui", "UI"],
+  ["", "All"], ["3d", "3D"], ["svg", "SVG"], ["audio", "Sound"], ["code", "Code"], ["ui", "UI"],
 ]);
 
 // The blind letters were assigned separately for every prompt.
@@ -36,7 +37,7 @@ export function TestFilters({ category, onChange }) {
 }
 
 function Credit({ entry }) {
-  return <span className="test-credit">{entry.model} <span>· {entry.letter}</span></span>;
+  return <span className="test-credit">{entry.model} <span>· {entry.variant || entry.letter}</span></span>;
 }
 
 function ModelButtons({ task, current, onChange }) {
@@ -159,38 +160,53 @@ function Result({ task, entry, onInspect }) {
 function Test({ task }) {
   const [prompt, setPrompt] = useState(false);
   const [inspected, setInspected] = useState(null);
+  const is3D = task.type === "3d";
   return <article className="card test" aria-label={task.title} style={{ "--c": ringColor(task.title) }}>
     <header className="cover">
       <div>
         <h2>{task.title}</h2>
         <span className="sub">{task.subtitle}{task.id === "audio-hard" && " · 2 min music loop"}</span>
       </div>
-      <button className="ghost" aria-expanded={prompt} aria-controls={task.id}
-        onClick={() => setPrompt(!prompt)}>Prompt {prompt ? "−" : "+"}</button>
+      <div className="workspace-actions">
+        {is3D && task.results.length > 1 &&
+          <button className="ghost" onClick={() => setInspected({ mode: "compare" })}>Compare movies</button>}
+        <button className="ghost" aria-expanded={prompt} aria-controls={task.id}
+          onClick={() => setPrompt(!prompt)}>Prompt {prompt ? "−" : "+"}</button>
+      </div>
     </header>
     <p id={task.id} className="test-prompt" hidden={!prompt}>{task.prompt}</p>
     {task.type === "code" ? <CodeTask task={task} /> :
       <div className={`test-results results-${task.type}`}>
-        {task.results.map((entry) => <Result key={entry.slug} task={task} entry={entry}
-          onInspect={() => setInspected(entry)} />)}
+        {task.results.map((entry) => is3D
+          ? <VentbackResult key={entry.slug} entry={entry} onInspect={setInspected}>
+              <Credit entry={entry} />
+            </VentbackResult>
+          : <Result key={entry.slug} task={task} entry={entry} onInspect={() => setInspected(entry)} />)}
       </div>}
-    {inspected && <ResultViewer task={task} entry={inspected} onClose={() => setInspected(null)} />}
+    {inspected && (is3D
+      ? <VentbackViewer {...inspected} task={task} ModelButtons={ModelButtons} onClose={() => setInspected(null)} />
+      : <ResultViewer task={task} entry={inspected} onClose={() => setInspected(null)} />)}
   </article>;
 }
 
 export function Others({ category, search }) {
   const playing = useRef(null);
   const query = search.trim().toLowerCase();
-  const matches = tasks.filter((task) => !category || task.type === category).map((task) => {
+  const matches = [ventback, ...tasks].filter((task) => !category || task.type === category).map((task) => {
     const terms = [task.title, task.subtitle, task.prompt, task.id].join(" ");
-    const results = task.results.filter(({ model }) => (terms + " " + model).toLowerCase().includes(query));
+    const results = task.results.filter(({ model, variant }) =>
+      [terms, model, variant].join(" ").toLowerCase().includes(query));
     return { ...task, results };
   }).filter((task) => task.results.length);
   return <div className="tests" onPlayCapture={(event) => {
     if (playing.current !== event.target) playing.current?.pause();
     playing.current = event.target;
   }}>
-    {matches.length ? matches.map((task) => <Test key={task.id} task={task} />)
-      : <p className="empty">Nothing found.</p>}
+    {matches.map((task, i) => <React.Fragment key={task.id}>
+      {task.type !== "3d" && (!i || matches[i - 1].type === "3d") &&
+        <span className="test-context">Benchmark 01 · High effort</span>}
+      <Test task={task} />
+    </React.Fragment>)}
+    {!matches.length && <p className="empty">Nothing found.</p>}
   </div>;
 }
