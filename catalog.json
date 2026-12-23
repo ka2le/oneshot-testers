@@ -1,4 +1,9 @@
 {
+  "sword-island/index.html": {
+    "game": "Sword Island",
+    "family": "Claude",
+    "model": "Claude Opus 5.6"
+  },
   "benchmark-01/lane-tap/astra/index.html": {
     "game": "Lane Tap",
     "family": "OpenAI",
