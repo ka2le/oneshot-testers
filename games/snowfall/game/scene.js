@@ -1,0 +1,299 @@
+(() => {
+  "use strict";
+  const tau = 2 * Math.PI;
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const smooth = x => clamp(x) ** 2 * (3 - 2 * clamp(x));
+  const wrap = (n, max) => ((n % max) + max) % max;
+  const rand = Math.random;
+
+  function sparkle(c, x, y, r, color) {
+    c.fillStyle = color;
+    c.beginPath();
+    c.moveTo(x, y - r);
+    for (const [dx, dy, tx, ty] of [[1,-1,.76,0],[1,1,0,1],[-1,1,-.76,0],[-1,-1,0,-1]]) {
+      c.quadraticCurveTo(x + r * dx * .09, y + r * dy * .12, x + r * tx, y + r * ty);
+    }
+    c.fill();
+  }
+
+  function glow(color) {
+    const disk = document.createElement("canvas");
+    disk.width = disk.height = 192;
+    const c = disk.getContext("2d");
+    const gradient = c.createRadialGradient(96, 96, 0, 96, 96, 96);
+    for (const [at, alpha] of [[0, 1], [.25, .66], [.55, .22], [1, 0]]) {
+      gradient.addColorStop(at, "rgba(" + color + "," + alpha + ")");
+    }
+    c.fillStyle = gradient;
+    c.fillRect(0, 0, 192, 192);
+    return disk;
+  }
+
+  class SnowScene {
+    constructor(canvas, game) {
+      this.canvas = canvas;
+      this.ctx = canvas.getContext("2d", { alpha: false });
+      this.game = game;
+      this.art = {};
+      this.reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      this.clock = this.lift = 0;
+      this.blue = glow("145,222,255");
+      this.ice = glow("235,252,255");
+      this.amber = glow("255,181,54");
+      this.shadow = glow("38,69,136");
+      this.snow = Array.from({length: 340}, () => ({
+        x: rand(), y: rand(), z: rand() ** 2, phase: rand() * tau, rate: .8 + rand() * .6
+      }));
+      this.stars = Array.from({length: 55}, () => ({
+        x: rand(), y: rand() * .8, s: rand(), phase: rand() * tau
+      }));
+      this.reset();
+      this.resize();
+    }
+
+    async load() {
+      const keys = ["night", "high", "bank", "snow", "asher", "rest", "air"];
+      await Promise.all(keys.map(async key => {
+        const image = new Image();
+        image.src = "art/" + key + ".webp";
+        try { await image.decode(); }
+        catch { throw new Error("Couldn’t load " + image.getAttribute("src")); }
+        this.art[key] = image;
+      }));
+    }
+
+    resize() {
+      const w = this.w = this.canvas.clientWidth;
+      const h = this.h = this.canvas.clientHeight;
+      const dpr = Math.min(devicePixelRatio || 1, 2, Math.sqrt(5000000 / (w * h)));
+      this.canvas.width = Math.round(w * dpr);
+      this.canvas.height = Math.round(h * dpr);
+      this.ctx.setTransform(this.canvas.width / w, 0, 0, this.canvas.height / h, 0, 0);
+      this.ctx.imageSmoothingQuality = "high";
+      const g = this.game;
+      this.gap = h / g.viewHeight;
+      this.r = Math.min(w * .069, Math.max(15, h * .039));
+      this.foxWidth = Math.min(w * .235, Math.max(56, h * .147));
+      g.radius = this.r / this.gap;
+      g.reach = (this.r * .93 + this.foxWidth * .17) / w;
+      g.margin = Math.max(.085, .75 * this.foxWidth / w);
+      this.count = this.reduced ? 24 : clamp(Math.round(w * h / 4200), 104, this.snow.length);
+    }
+
+    reset() {
+      this.facing = 1;
+      this.lastX = .5;
+      this.puffs = [];
+      this.points = [];
+      this.lift = 0;
+      this.ground = 1;
+      this.lastContact = 0;
+      this.lastPlane = 0;
+    }
+
+    screenY(y) {
+      return this.h - (y - this.game.camera) * this.gap;
+    }
+
+    puff(x, y, gold = false, points = 0) {
+      const amount = this.reduced ? 5 : gold ? 48 : 25;
+      for (let i = 0; i < amount; i++) {
+        const a = rand() * tau, speed = .35 + rand() * 1.3;
+        this.puffs.push({
+          x, y, gold, age: 0, life: .32 + rand() * .56, size: .009 + rand() * .027,
+          vx: speed * Math.cos(a), vy: .61 + speed * Math.sin(a), glint: i % 4 === 1
+        });
+      }
+      this.lastContact = this.game.time;
+      this.lastPlane = y;
+      if (points) this.points.push({ x, y, gold, age: 0, text: "+" + points.toLocaleString("en-US") });
+    }
+
+    sky() {
+      const {ctx:c, w, h, art, clock:t} = this;
+      const portrait = w < h * .93;
+      const sky = portrait ? art.high : art.night;
+      const shift = this.lift * .105;
+      // Frame the crescent and the mountains independently. The intervening
+      // dark sky gives us room to fit both the phone and landscape paintings.
+      let dw = w;
+      if (!portrait && w / h < 1.57) dw = Math.min(w * 1.32, h * 1.71);
+      const top = -(1 - this.lift) * h * (portrait ? .045 : .095);
+      const left = (w - dw) * .59;
+      const upper = Math.round(sky.height * .38);
+      const lower = Math.round(sky.height * (portrait ? .86 : .74));
+      const horizon = lower / sky.height * h - (1 - this.lift) * h * (portrait ? .14 : .105);
+      const band = .38 * h + top;
+      c.drawImage(sky, 0, 0, sky.width, upper, left, top, dw, band - top + .5);
+      c.drawImage(sky, 0, upper, sky.width, lower-upper, left, band, dw, horizon - band + .5);
+      c.drawImage(sky, 0, lower, sky.width, sky.height-lower, left, horizon, dw, h - horizon);
+      for (const star of this.stars) {
+        const x = star.x * w;
+        const y = (star.y + shift * .42) * h;
+        const alpha = .5 + .42 * Math.sin(t * (1.25 + star.s) + star.phase);
+        const size = 1.4 + star.s ** 4 * clamp(h * .008, 4, 10);
+        c.globalAlpha = alpha * .5;
+        c.drawImage(this.blue, x - size * 2.4, y - size * 2.4, size * 4.8, size * 4.8);
+        c.globalAlpha = alpha;
+        sparkle(c, x, y, size, "#efffff");
+      }
+      c.globalAlpha = 1;
+    }
+
+    bank() {
+      const {ctx:c, art, w, h, ground} = this;
+      if (ground <= 0) return;
+      const base = h - .78 * this.gap;
+      const drop = (1 - ground) * h * .56;
+      const bh = Math.min(h * .64, w * .62);
+      const top = base + drop - bh * .81;
+      const seam = top + bh * 650 / 793;
+      c.globalAlpha = clamp(ground * 2.5);
+      const side = Math.min(.26 * w, bh * .53);
+      const snowDepth = Math.max(bh * 143/793, h - seam + drop + 1);
+      // Stretch only the central drift. The firs keep their silhouettes.
+      for (const [sx, sw, dx, dw] of [[0,440,0,side], [440,1103,side,w-2*side], [1543,440,w-side,side]]) {
+        c.drawImage(art.bank, sx, 0, sw, 650, dx, top, dw+.5, seam-top+.5);
+        c.drawImage(art.bank, sx, 650, sw, 143, dx, seam, dw+.5, snowDepth);
+      }
+      c.globalAlpha = 1;
+    }
+
+    flakes(front) {
+      const {ctx:c, w, h, clock:t} = this;
+      const wind = t * 7;
+      const f = clamp(h / 800, .65, 1.45);
+      for (let i = 0; i < this.count; i++) {
+        const flake = this.snow[i], {z, phase, rate} = flake;
+        if ((z > .83) !== front) continue;
+        const x = wrap(flake.x * w + wind * (z + .25) + Math.sin(t * rate + phase) * (4 + z * 14), w + 20) - 10;
+        const y = wrap(flake.y * h + (t * (13 + z * 53) * rate + (this.game.camera + .78) * this.gap * (.2 + z * .68)) * f, h + 24) - 12;
+        const r = (.52 + z * 2.05) * f;
+        c.globalAlpha = (.52 + .24 * Math.sin(phase + t * rate)) * (front ? .84 : 1);
+        if (front || i % 7 === 0) {
+          c.drawImage(this.ice, x - 3.2*r, y - 3.2*r, 6.4*r, 6.4*r);
+        } else {
+          c.fillStyle = "#f3fcff";
+          c.beginPath();
+          c.arc(x, y, r, 0, tau);
+          c.fill();
+        }
+      }
+      c.globalAlpha = 1;
+    }
+
+    balls(preview) {
+      const {game:g, ctx:c, art, r, w, clock:t} = this;
+      for (const ball of g.balls) {
+        const {row, gold} = ball;
+        const alpha = row > 2 ? (preview ? 0 : smooth(g.time / .38)) : 1;
+        if (alpha <= 0) continue;
+        const y = this.screenY(ball.y) + r;
+        if (y + r * 2 < 0 || y - r * 2 > this.h) continue;
+        const x = w * ball.x;
+        const opacity = alpha * smooth((y - .045*this.h) / (.10*this.h));
+        const shine = .58 + Math.sin(t * 2 + row) * .12;
+        c.globalAlpha = opacity * (gold ? .95 : shine);
+        c.drawImage(gold ? this.amber : this.blue, x - 2*r, y - 2*r, r*4, r*4);
+        c.globalAlpha = opacity;
+        if (gold) {
+          c.drawImage(art.snow, 1532, 12, 550, 675, x-r*1.03, y-r*1.48, r*2.06, r*2.53);
+        } else {
+          const left = row % 2 ? 48 : 768;
+          c.drawImage(art.snow, left, 45, 630, 636, x-r*1.04, y-r*1.05, r*2.08, r*2.1);
+        }
+        for (let i = 0; i < 5; i++) {
+          const pulse = Math.sin(t * (1.8 + i*.27) + row * 7 + i * 2.3);
+          const angle = i * 2.4 + row * 6.98;
+          const sx = x + Math.sin(angle) * r * (1.01 + i*.12);
+          const sy = y + Math.cos(angle) * r * (1.01 + i*.12);
+          c.globalAlpha = opacity * clamp(pulse);
+          sparkle(c, sx, sy, r * (i % 2 ? .14 : .24), gold ? "#ffe8a6" : "#f2fdff");
+        }
+      }
+      c.globalAlpha = 1;
+    }
+
+    fox(preview) {
+      const {ctx:c, game:g, art, w, h, clock:t} = this;
+      const idleWidth = Math.min(.295*h, .49*w);
+      const intro = preview ? 1 : 1 - smooth(g.time / .32);
+      const width = this.foxWidth + (idleWidth - this.foxWidth) * intro;
+      const x = (preview ? .5 : g.x) * w + intro * width * .135;
+      let y = preview ? h - .78*this.gap : this.screenY(g.y);
+      if (y > h + width) return;
+      let pose;
+      if (!preview) {
+        const elapsed = g.time - this.lastContact;
+        const remaining = g.timeToLanding();
+        pose = Fox.flying(elapsed, !g.score, remaining);
+        // Briefly plant the paws on contact, then ease back into the arc.
+        if (elapsed < .085) {
+          y += (g.y - this.lastPlane) * this.gap * (1-smooth(elapsed / .085));
+        }
+      }
+      if (intro > 0) {
+        c.globalAlpha = .68 * intro;
+        c.drawImage(this.shadow, x - width*.57, h - .78*this.gap - width*.051, width, width*.116);
+        c.globalAlpha = 1;
+      }
+      Fox.draw(c, art, pose, t, x, y, width, this.facing);
+    }
+
+    particles(dt) {
+      const {ctx:c, w, h, gap} = this;
+      this.puffs = this.puffs.filter(p => (p.age += dt) < p.life);
+      for (const p of this.puffs) {
+        const k = 1 - p.age / p.life;
+        const x = w * p.x + p.vx * p.age * gap;
+        const y = this.screenY(p.y + p.age * (p.vy - p.age * 2.15));
+        const r = gap * p.size * (.4 + k);
+        c.globalAlpha = Math.sqrt(k);
+        const color = p.gold ? "#ffe89c" : "#e4f9ff";
+        if (p.glint) sparkle(c, x, y, r * 2.2, color);
+        else {
+          c.fillStyle = color;
+          c.beginPath();
+          c.arc(x, y, r, 0, tau);
+          c.fill();
+        }
+      }
+      this.points = this.points.filter(p => (p.age += dt) < .83);
+      c.save();
+      c.textAlign = "center";
+      c.shadowColor = "#052151";
+      c.shadowBlur = 7;
+      for (const p of this.points) {
+        c.globalAlpha = clamp((.83-p.age)*3.1);
+        const font = clamp(.035*h, 19, 38) * (p.gold ? 1.34 : 1);
+        c.font = "600 " + font + "px Lora,serif";
+        c.fillStyle = p.gold ? "#ffe59d" : "#ffffff";
+        const offset = c.measureText(p.text).width/2 + 5;
+        c.fillText(p.text, clamp(w*p.x, offset, w-offset), this.screenY(p.y + p.age*.66) + font*.55);
+      }
+      c.restore();
+      c.globalAlpha = 1;
+    }
+
+    render(dt, view) {
+      const g = this.game;
+      const preview = view === "ready" || view === "over";
+      if (!this.reduced) this.clock += dt;
+      this.ground = preview ? 1 : 1 - smooth(g.time / .68);
+      this.lift = preview ? 0 : smooth(g.time / .69);
+      if (!preview && Math.abs(g.x - this.lastX) * this.w > this.foxWidth * .034) {
+        this.facing = g.x > this.lastX ? 1 : -1;
+        this.lastX = g.x;
+      }
+      this.sky();
+      this.flakes(false);
+      this.bank();
+      if (view !== "over") this.balls(preview);
+      this.fox(preview);
+      this.particles(dt);
+      this.flakes(true);
+    }
+  }
+
+  globalThis.SnowScene = SnowScene;
+})();

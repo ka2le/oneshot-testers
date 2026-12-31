@@ -1,0 +1,201 @@
+@font-face {
+  font-family: Nunito;
+  src: url("art/nunito.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: Lora;
+  src: url("art/lora.woff2") format("woff2");
+  font-weight: 600;
+  font-display: swap;
+}
+:root {
+  color-scheme: dark;
+  background: #0c193e;
+  color: #f5fcff;
+  font: 600 16px/1.3 Nunito, sans-serif;
+  --inset: clamp(14px, 3.2vmin, 38px);
+  --control: clamp(44px, 5.8vmin, 60px);
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+#stage, #world, #menu {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+#stage { overflow: hidden; isolation: isolate }
+#world { display: block }
+[hidden], .touch, .off, .muted .on { display: none !important }
+.muted .off { display: block !important }
+#menu {
+  pointer-events: none;
+  text-align: center;
+  text-shadow: 0 2px 6px #041332a8;
+  --play-y: 51%;
+  --play-height: clamp(46px, 7.2vmin, 72px);
+}
+#brand, #start, #guide, #status, #paused, #result, noscript {
+  position: absolute;
+  top: var(--play-y, 50%);
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+#brand {
+  top: 28%;
+  width: min(81vh, 68vw, 1060px);
+  animation: appear .55s both;
+  filter: drop-shadow(0 3px 8px #00133c55) drop-shadow(0 0 20px #90e2ff38);
+}
+#brand img { display: block; width: 100% }
+button {
+  pointer-events: auto;
+  font: inherit;
+  color: inherit;
+  border: none;
+  padding: 0;
+  outline-offset: 5px;
+  cursor: pointer;
+  transition: background-color .18s, filter .18s, box-shadow .22s;
+}
+button:focus-visible { outline: 2px solid #fff4bc }
+#start {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .55em;
+  min-width: calc(3.35 * var(--play-height));
+  height: var(--play-height);
+  padding: 0 1.5em;
+  border-radius: 100px;
+  border: 1.5px solid #ffffff;
+  background: linear-gradient(175deg, #fff 6%, #e8f7ff 62%, #c2e0f9 100%);
+  box-shadow: inset 0 -2px 3px #8db4d94d, 0 0 0 4px #dcefff1f, 0 6px 26px #031b5052, 0 0 35px #afeaff26;
+  color: #183966;
+  font-size: calc(.41 * var(--play-height));
+  line-height: 1;
+  font-weight: 600;
+  letter-spacing: .01em;
+  white-space: nowrap;
+}
+#start svg { width: .84em; height: .84em; fill: currentColor }
+#guide {
+  top: calc(var(--play-y) + var(--play-height) * .5 + clamp(24px, 3.8vh, 42px));
+  font-size: clamp(14px, 2vmin, 21px);
+  letter-spacing: .025em;
+  width: 100%;
+  color: #e3f2ff;
+}
+#guide b { padding: 0 .4em; color: #9adde9 }
+#guide.returning { animation: appear .5s 5s both }
+[data-view="loading"] #guide, [data-view="error"] #guide { display: none }
+#status { max-width: 90%; width: max-content }
+[data-view="error"] #status { top: 65% }
+nav {
+  position: absolute;
+  display: flex;
+  gap: max(9px, 1.2vmin);
+  top: max(var(--inset), env(safe-area-inset-top));
+  right: max(var(--inset), env(safe-area-inset-right));
+  z-index: 1;
+}
+.round {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--control);
+  height: var(--control);
+  background-color: #132d5355;
+  border: 1px solid #d5efff65;
+  border-radius: 50%;
+  box-shadow: inset 0 0 10px #bedcff0d;
+  backdrop-filter: blur(7px);
+}
+.round svg { width: 54%; height: 54% }
+#sound svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+.round::after {
+  content: attr(data-tip);
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  font-size: 14px;
+  padding: 5px 11px;
+  background: #071639e0;
+  border-radius: 8px;
+  pointer-events: none;
+  white-space: nowrap;
+  opacity: 0;
+}
+.round:focus-visible::after, .round.show-tip::after { opacity: 1 }
+@media (hover: hover) {
+  #start:hover { filter: brightness(1.05); box-shadow: 0 0 0 5px #dcefff36, 0 0 30px #82d2ff69 }
+  .round:hover { background-color: #6ea2c95c }
+  .round:hover::after { opacity: 1; transition: opacity .16s .3s }
+}
+button:active { filter: brightness(.9) }
+#score {
+  position: absolute;
+  top: max(var(--inset), env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  height: var(--control);
+  font: 600 clamp(32px, 5.3vmin, 58px)/var(--control) Lora, serif;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 9px #0e2151, 0 0 22px #2c699f;
+  pointer-events: none;
+}
+#score.pop { animation: pop .36s ease-out }
+#score.gold { color: #ffe8ac }
+[data-view="paused"] #menu { background: #06112d85; backdrop-filter: blur(6px) }
+#paused, #result { top: 36%; width: 100% }
+h2 { font: 600 clamp(32px, 6vmin, 86px)/1.1 Lora, serif }
+#total { font: 600 clamp(48px, 9.5vmin, 116px)/1.32 Lora, serif; margin: .08em 0 }
+#record { font-size: clamp(15px, 2.3vmin, 28px); color: #d3ecff; letter-spacing: .06em }
+[data-view="over"] #menu { --play-y: 59% }
+[data-view="paused"] #menu { --play-y: 53% }
+@media (pointer: coarse) {
+  .desktop { display: none }
+  .touch { display: inline !important }
+}
+@media (max-aspect-ratio: 1/1) {
+  #brand { width: min(90vw, 71vh); top: 27% }
+  #menu { --play-y: 43.5%; --play-height: clamp(44px, 6.6vh, 66px) }
+  #guide { font-size: clamp(13px, 3.7vw, 18px); top: calc(var(--play-y) + var(--play-height) * .5 + 2.8vh) }
+  #result { top: 34% }
+  [data-view="over"] #menu { --play-y: 54% }
+  #score { left: max(var(--inset), env(safe-area-inset-left)); transform: none }
+}
+@media (min-aspect-ratio: 2/3) and (max-aspect-ratio: 1/1) {
+  #brand { top: 24% }
+}
+@media (max-height: 535px) {
+  #brand { width: min(76vh, 62vw); top: 24% }
+  #menu { --play-height: clamp(36px, 10.6vh, 45px); --play-y: 48% }
+  #guide { top: calc(var(--play-y) + var(--play-height) * .5 + 16px); font-size: 13px }
+  #result { top: 31% }
+  #result h2 { font-size: 7.5vh }
+  #total { font-size: 11vh }
+  #record { font-size: 4.2vh }
+}
+@media (max-height: 535px) and (max-aspect-ratio: 6/5) {
+  #brand { top: 21%; width: min(64vh, 79vw) }
+  #menu { --play-y: 39% }
+  [data-view="over"] #menu { --play-y: 57% }
+  [data-view="paused"] #menu { --play-y: 57% }
+}
+@keyframes appear { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pop { 35% { scale: 1.16 } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::after { animation: none !important; transition: none !important }
+}
