@@ -72,10 +72,13 @@
       this.ctx.imageSmoothingQuality = "high";
       const g = this.game;
       this.gap = h / g.viewHeight;
-      this.r = Math.min(w * .069, Math.max(15, h * .039));
-      this.foxWidth = Math.min(w * .235, Math.max(56, h * .147));
+      this.groundY = h + g.floor * this.gap;
+      this.r = Math.min(w * .049, Math.max(11, this.gap * .2));
+      this.foxWidth = Math.min(w * .175, Math.max(42, this.gap * .815));
       g.radius = this.r / this.gap;
-      g.reach = (this.r * .93 + this.foxWidth * .17) / w;
+      g.pawReach = this.foxWidth * .17 / w;
+      g.reach = this.r * .95 / w + g.pawReach;
+      g.riseReach = this.foxWidth * .59 / this.gap;
       g.margin = Math.max(.085, .75 * this.foxWidth / w);
       this.count = this.reduced ? 24 : clamp(Math.round(w * h / 4200), 104, this.snow.length);
     }
@@ -89,15 +92,16 @@
       this.ground = 1;
       this.lastContact = 0;
       this.lastPlane = 0;
+      this.fromBelow = false;
     }
 
     screenY(y) {
       return this.h - (y - this.game.camera) * this.gap;
     }
 
-    puff(x, y, gold = false, points = 0) {
+    puff(x, y, gold = false, points = 0, fromBelow = false) {
       const amount = this.reduced ? 5 : gold ? 48 : 25;
-      const radius = this.r / this.gap;
+      const radius = this.r * this.game.sizeAt(y) / this.gap;
       // Start the powder across the surface being struck. The opening
       // jump kicks up a shallower spray from the snowbank.
       for (let i = 0; i < amount; i++) {
@@ -115,6 +119,7 @@
       }
       this.lastContact = this.game.time;
       this.lastPlane = y;
+      this.fromBelow = fromBelow;
       if (points) this.points.push({ x, y, gold, age: 0, text: "+" + points.toLocaleString("en-US") });
     }
 
@@ -152,7 +157,7 @@
     bank() {
       const {ctx:c, art, w, h, ground} = this;
       if (ground <= 0) return;
-      const base = h - .78 * this.gap;
+      const base = this.groundY;
       const drop = (1 - ground) * h * .56;
       const bh = Math.min(h * .64, w * .62);
       const top = base + drop - bh * .81;
@@ -176,7 +181,7 @@
         const flake = this.snow[i], {z, phase, rate} = flake;
         if ((z > .83) !== front) continue;
         const x = wrap(flake.x * w + wind * (z + .25) + Math.sin(t * rate + phase) * (4 + z * 14), w + 20) - 10;
-        const y = wrap(flake.y * h + (t * (13 + z * 53) * rate + (this.game.camera + .78) * this.gap * (.2 + z * .68)) * f, h + 24) - 12;
+        const y = wrap(flake.y * h + (t * (13 + z * 53) * rate + (this.game.camera - this.game.floor) * this.gap * (.2 + z * .68)) * f, h + 24) - 12;
         const r = (.52 + z * 2.05) * f;
         c.globalAlpha = (.52 + .24 * Math.sin(phase + t * rate)) * (front ? .84 : 1);
         if (front || i % 7 === 0) {
@@ -192,11 +197,12 @@
     }
 
     balls(preview) {
-      const {game:g, ctx:c, art, r, w, clock:t} = this;
+      const {game:g, ctx:c, art, w, clock:t} = this;
       for (const ball of g.balls) {
         const {row, gold} = ball;
         const alpha = row > 2 ? (preview ? 0 : smooth(g.time / .38)) : 1;
         if (alpha <= 0) continue;
+        const r = this.r * g.sizeAt(row);
         const y = this.screenY(ball.y) + r;
         if (y + r * 2 < 0 || y - r * 2 > this.h) continue;
         const x = w * ball.x;
@@ -208,7 +214,7 @@
           : 0;
         const opacity = alpha * smooth((y - .045*this.h) / (.10*this.h)) * (1 - .5*crossing);
         const approach = !preview && g.vy < 0 && g.y >= ball.y
-          ? smooth(1 - (g.y - ball.y) / .55) * smooth(1 - Math.abs(g.x - ball.x) / g.reach)
+          ? smooth(1 - (g.y - ball.y) / .55) * smooth(1 - Math.abs(g.x - ball.x) / g.reachAt(row))
           : 0;
         const shine = .58 + Math.sin(t * 2 + row) * .12 + approach * .3;
         c.globalAlpha = opacity * (gold ? .95 : shine);
@@ -238,7 +244,7 @@
 
     fox(preview) {
       const {ctx:c, game:g, art, w, h, clock:t} = this;
-      const idleWidth = Math.min(.295*h, .49*w);
+      const idleWidth = Math.min(.226*h, .385*w);
       const intro = preview ? 1 : 1 - smooth(g.time / .32);
       const width = this.foxWidth + (idleWidth - this.foxWidth) * intro;
       // On narrow screens leave a sliver of sky between the first
@@ -247,21 +253,23 @@
       const bias = intro && g.phase !== "over" && near?.row === 1
         ? Math.sign(.5 - near.x) * .06 * smooth((idleWidth / w - .36) / .13) : 0;
       const x = (preview ? .5 : g.x) * w + intro * width * (.135 + bias);
-      let y = preview ? h - .78*this.gap : this.screenY(g.y);
+      let y = preview ? this.groundY : this.screenY(g.y);
       if (y > h + width) return;
       let pose;
       if (!preview) {
         const elapsed = g.time - this.lastContact;
         const remaining = g.timeToLanding();
-        pose = Fox.flying(elapsed, !g.score, remaining);
+        // An underside catch renews the jump in midair, skipping the crouch.
+        const flight = this.fromBelow ? elapsed + .17 * clamp(1 - elapsed/g.apexTime) : elapsed;
+        pose = Fox.flying(flight, !g.score, remaining, g.apexTime);
         // Briefly plant the paws on contact, then ease back into the arc.
-        if (elapsed < .135) {
+        if (!this.fromBelow && elapsed < .135) {
           y += (g.y - this.lastPlane) * this.gap * (1-smooth((elapsed - .035) / .1));
         }
       }
       if (intro > 0) {
         c.globalAlpha = .68 * intro;
-        const base = h - .78*this.gap + (1 - this.ground) * h * .56;
+        const base = this.groundY + (1 - this.ground) * h * .56;
         c.drawImage(this.shadow, w*.5 - width*(.435 - bias), base - width*.051, width, width*.116);
         c.globalAlpha = 1;
       }
@@ -269,10 +277,11 @@
     }
 
     particles(dt) {
-      const {ctx:c, w, h, gap, r:radius} = this;
+      const {ctx:c, w, h, gap} = this;
       // A soft flash briefly holds the volume of the broken snowball.
       if (!this.reduced) for (const p of this.points) {
         if (p.age > .25) continue;
+        const radius = this.r * this.game.sizeAt(p.y);
         const spread = smooth(p.age / .25);
         const size = radius * (1.45 + spread);
         c.globalAlpha = .8 * (1 - spread);
@@ -301,9 +310,10 @@
       c.shadowColor = "#052151";
       c.shadowBlur = 7;
       for (const p of this.points) {
+        const radius = this.r * this.game.sizeAt(p.y);
         c.globalAlpha = smooth((p.age-.05)/.1) * smooth((.83-p.age)*3.1);
-        const font = clamp(.035*h, 19, 38) * (p.gold ? 1.34 : 1);
-        c.font = "600 " + font + "px Lora,serif";
+        const font = clamp(.041*h, 22, 42) * (p.gold ? 1.28 : 1);
+        c.font = "700 " + font + "px Caveat,cursive";
         c.fillStyle = p.gold ? "#ffe59d" : "#ffffff";
         const offset = c.measureText(p.text).width/2 + 5;
         c.fillText(p.text, clamp(w*p.x, offset, w-offset), this.screenY(p.y + p.age*.62) + radius + font*.4);
@@ -316,8 +326,8 @@
       const g = this.game;
       const preview = view === "ready" || view === "over";
       if (!this.reduced) this.clock += dt;
-      this.ground = preview ? 1 : 1 - smooth(g.time / .68);
-      this.lift = preview ? 0 : smooth(g.time / .69);
+      this.lift = preview ? 0 : smooth(g.time / g.apexTime);
+      this.ground = 1 - this.lift;
       if (!preview) {
         // Measure a turn from the furthest point travelled. Tiny steering
         // corrections around a landing should not flip the whole sprite.

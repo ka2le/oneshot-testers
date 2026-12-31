@@ -55,7 +55,10 @@
     [.87, "brake"], [Infinity, "dive"]
   ];
 
-  function flying(elapsed, first, landing) {
+  function flying(elapsed, first, landing, apexTime) {
+    // The drawings were timed to a 650 ms ascent. Keep the stretch at the
+    // top of the arc as the jump cadence changes.
+    elapsed *= .65 / apexTime;
     if (elapsed < .06 && first) return elapsed < .025 ? "compress" : "crouch";
     if (landing < .023) return "absorb";
     if (landing < .048) return "touch";

@@ -7,16 +7,16 @@
   <title>Snowfall</title>
   <link rel="icon" type="image/webp" href="art/icon.webp">
   <link rel="preload" href="art/title.webp" as="image">
-  <link rel="stylesheet" href="style.css">
-  <script defer src="game/physics.js"></script>
-  <script defer src="audio/sound.js"></script>
-  <script defer src="game/fox.js"></script>
-  <script defer src="game/scene.js"></script>
-  <script defer src="game/play.js"></script>
+  <link rel="stylesheet" href="style.css?v=3">
+  <script defer src="game/physics.js?v=3"></script>
+  <script defer src="audio/sound.js?v=3"></script>
+  <script defer src="game/fox.js?v=3"></script>
+  <script defer src="game/scene.js?v=3"></script>
+  <script defer src="game/play.js?v=3"></script>
 </head>
 <body>
   <main id="stage" data-view="loading">
-    <canvas id="world" aria-label="Steer Asher the white fox to land on snowballs. Each landing launches another jump. Golden ornaments score ten times as much."></canvas>
+    <canvas id="world" aria-label="Steer Asher the white fox into snowballs. Each hit from above or below launches a jump. Golden ornaments score ten times as much."></canvas>
     <output id="score" aria-label="Score" aria-live="polite" aria-atomic="true" hidden>0</output>
     <nav aria-label="Game controls">
       <button id="sound" class="round" aria-label="Mute sound" data-tip="Mute sound" hidden>

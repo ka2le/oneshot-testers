@@ -1,41 +1,122 @@
 (() => {
   "use strict";
 
-  // "Moon on the Ridge" · a 36-bar lullaby in D, two slow pulses per bar.
-  // Chords are voiced from the bass upwards. Each melody pair is an
-  // eighth-note offset and MIDI pitch. Long gaps let the celesta ring out.
+  // Three original scores. Each bar has a chord, a tune and optionally a
+  // second line. One space-separated group lasts an eighth note. "fe" divides
+  // that time equally, "." holds, lowercase sounds an octave higher. D major.
+  const pitches = { C:61, D:62, E:64, F:66, G:67, A:69, B:71,
+                    c:73, d:74, e:76, f:78, g:79, a:81, b:83, h:85, i:86, j:88 };
+  // Cello plus three close voices, also used to harmonize the landing chimes.
   const chords = {
-    D:  [38, 57, 62, 66],  Bm: [35, 54, 57, 62],
-    G:  [43, 55, 59, 62],  A:  [40, 57, 61, 64],
-    Fm: [42, 54, 57, 61],  Em: [40, 55, 59, 64],
-    As: [45, 52, 59, 62],  G6: [43, 55, 59, 64],
-    Df: [42, 57, 62, 66],  Da: [45, 54, 62, 66]
+    D:   [38,57,62,66], Df:  [42,57,62,66], Da: [45,54,57,62],
+    D7:  [38,54,60,62], G:   [43,55,59,62],
+    Gm:  [43,55,58,62], G6:  [43,59,62,64],
+    A:   [45,57,61,64], Ac:  [37,57,61,64], As: [45,57,62,64],
+    A7:  [45,55,61,64], Bm: [35,54,59,62],
+    Ba:  [45,54,59,62], Em:  [40,55,59,64],
+    E7:  [40,56,59,62], Fm:  [42,54,57,61], F7: [42,52,58,61],
+    B7:  [47,57,63,66], C:   [36,55,60,64]
   };
-  const song = [
-    ["D",  0,74, 2,76, 3,78], ["Bm", 0,81, 4,78],
-    ["G",  0,76, 3,74, 5,71], ["As", 0,69],
-    ["Df", 1,69, 2,74, 3,78], ["G6", 0,83, 3,81],
-    ["Em", 0,79, 2,78, 4,76], ["A",  0,76, 4,73],
-    ["D",  0,74, 2,76, 3,78], ["Bm", 0,81, 3,86, 5,83],
-    ["G",  0,81, 3,79],       ["Df", 0,78, 4,74],
-    ["Em", 0,76, 3,71, 5,74], ["As", 0,76, 3,73],
-    ["D",  0,74],              ["D",  3,69, 5,66],
-    // The central four bars breathe a little slower, with a low bell response.
-    ["D",  0,78, 2,81, 3,76], ["Bm", 0,74, 2,76, 3,69],
-    ["G",  0,71, 2,74, 3,79, 5,78], ["As", 0,76, 3,74],
-    ["Bm", 0,71, 3,74],       ["Fm", 0,73, 2,71, 3,69],
-    ["G6", 1,67, 3,71, 5,74], ["D",  0,78],
-    ["Bm", 0,78, 2,81, 3,83], ["G",  0,86, 4,83],
-    ["Em", 0,79, 3,76],       ["As", 0,74, 3,76, 5,81],
-    ["D",  0,78, 2,76, 3,74], ["Da", 2,69, 3,73, 5,74],
-    ["G",  0,71, 3,74, 5,79], ["Df", 0,78, 4,74],
-    ["G6", 0,76, 3,79, 5,83], ["A",  0,81, 3,76, 5,73],
-    ["D",  0,74, 3,69],       ["D",  0,66]
+
+  // Silver Runners • 6/8 • a quick downward turn and a leap up to the fifth.
+  const runners = [
+    ["D",  "f .e d a . f"], ["Ac", "e . c A . c", ". . . E F G"],
+    ["Bm", "d .e f b . a"], ["Da", "f . d . . A", "D . . F G A"],
+    ["G",  "B .A B g . f"], ["Df", "e . d A . F"],
+    ["Em", "G B e g . f"],  ["A7", "e . . A B c", "C . E G . E"]
+  ];
+  const sleigh = [
+    ...runners,
+    ["D",  "f .e d a . f"], ["Ac", "e . c A . e"],
+    ["Bm", "f .g a b . i"], ["Fm", "h . a . . f", "A . c f e c"],
+    ["G",  "g .f e d . B"], ["Df", "A d f a . f"],
+    ["Em", "e .d B g . e"], ["A",  "c . . e . a", "A . B c . E"],
+
+    ["G",  "b . . a g f", "G B d . . ."], ["D", "a . . f . d", "F A d A . F"],
+    ["Em", "g . . f e d", "E G B . . ."], ["Bm","f . . d . B", "F B d B . F"],
+    ["C",  "e . d G . e"], ["G",  "d . B G . B"],
+    ["E7", "e . f d . B"], ["A7", "c . . . A B", "E . G A . ."],
+
+    ["Bm", "d .c B f . d"], ["Fm", "c . A F . A"],
+    ["G",  "B .A B d . g"], ["D7", "f . d . . f", "A . . D E F"],
+    ["G",  "g . a b . g"],  ["Gm", "d . e g . d"],
+    ["Da", "A d f a . d"],  ["A7", "e . . AB cd eg"],
+
+    ...runners,
+    ["D",  "f .e d a . f", "A . F d . A"], ["F7", "e . c F . c", "F . . E . C"],
+    ["Bm", "d .e f b . i"], ["Ba", "a . . f . d", "F B d f . B"],
+    ["G",  "g .f e d . B"], ["A7", "A B c e . g"],
+    ["D",  "f . d . . .", "D F A d . F"], ["As", "A . . A B de", "E . . A . ."]
+  ];
+
+  // The Lantern Waltz • 3/4 • a slow arcing melody above a turning bass.
+  const lanterns = [
+    ["Bm", "B . f . . e", "F . D . B ."], ["G",  "d . . B A B"],
+    ["D",  "A . d . f ."], ["A",  "e . . . c d", "E . A . . ."],
+    ["Em", "B . g . . f"], ["Bm", "d . . c B A"],
+    ["G6", "G . B . d ."], ["F7", "c . . . . F", "F . E . C ."]
+  ];
+  const waltz = [
+    ...lanterns,
+    ["Bm", "B . f . . e"], ["G",  "d . . f g b"],
+    ["D",  "a . . f d f"], ["A",  "e . . . A c"],
+    ["Em", "B . e . . f"], ["Gm", "g . . e d ."],
+    ["Da", "f . . d A ."], ["A7", "e . . . e f", "G . E . C ."],
+
+    ["G",  "g . . d B d", "G . B . . ."], ["Df", "a . . d A d", "F . A . . ."],
+    ["Em", "b . . g f e"], ["A",  "a . . . e f", "A . c . A ."],
+    ["G",  "g . . f e d"], ["Df", "f . . e d A"],
+    ["E7", "B . d . f ."], ["A7", "e . . . cd ef", "A . G . E ."],
+
+    ["D",  "a . . f e d"], ["Ac", "c . . A c e"],
+    ["Bm", "d . . B d f"], ["D7", "a . . . f .", "F . A . d ."],
+    ["G",  "b . . a g f"], ["Gm", "g . . d e ."],
+    ["Bm", "f . B . d ."], ["F7", "c . . . . F", "F . E . C ."],
+
+    ...lanterns,
+    ["Bm", "B . f . . e", "D . B . . A"], ["G", "d . . f g b", "G . B . . d"],
+    ["D",  "a . i . . a"], ["Fm", "f . . e c ."],
+    ["Em", "B . g . . e"], ["F7", "c . . . e c"],
+    ["Bm", "d . . . . .", "F . B . d ."], ["F7", "c . . . F .", "E . C . . ."]
+  ];
+
+  // Clockwork Snowflakes • 4/4 • antiphonal music boxes, then a canon.
+  const clockwork = [
+    ["D",  "d A f A e . d .", ". . . . A F A d"],
+    ["G",  "B G d G B . A B", ". . . . G D G ."],
+    ["A",  "c A e A g . fe c"], ["D", "d . . . A B d e", "F A d f . . . ."],
+    ["Bm", "f B d B f . e d"], ["E7", "e B d B e . f e"],
+    ["As", "d A B d a . g f"], ["A7", "e . . c A . AB c", "A E G . C E . ."],
+
+    ["D",  "d A f A e . d .", ". . . . A F A d"],
+    ["G",  "B G d G B . A B", ". . . . G D G ."],
+    ["A",  "c A e A g . a g"], ["B7", "f . . B f . a f", "B F A . . . . ."],
+    ["Em", "g e B e g . f e"], ["Df", "f d A d f . e d"],
+    ["G",  "B d g B d . A B"], ["A7", "c . e . g . ef ga"],
+
+    ["Bm", "b . . a f . d .", ". . B . . A F ."],
+    ["Fm", "a . . f c . A .", ". . A . . F C ."],
+    ["G",  "g . . f d . B .", ". . G . . F D ."],
+    ["D",  "f . e d A . de f", ". . F . E D A ."],
+    ["Em", "g . . f e B g e"], ["Bm", "f . . e d B f d"],
+    ["E7", "B d e f B d e f"], ["A7", "g . e . A . Bc ef"],
+
+    ["D",  "d A f A e . d .", "F . A . c A F ."],
+    ["G",  "B G d G B . A B", "D . G . G D G ."],
+    ["A",  "c A e A g . fe c"], ["D",  "d . . . A B d e", "F A d f . . . ."],
+    ["G",  "g d b d a . g f"], ["Df", "f A a A g . f e"],
+    ["A7", "e c g e c . A c"], ["D",  "d . . . A . AB c", "D F A d . . . ."]
+  ];
+  const scores = [
+    { bars:sleigh, eighth:60 / (84 * 3), pulse:3, length:6 },
+    { bars:waltz, eighth:60 / (114 * 2), pulse:2, length:6 },
+    { bars:clockwork, eighth:60 / (112 * 2), pulse:2, length:8 }
   ];
   const hz = key => 440 * 2 ** ((key - 69) / 12);
 
   class WinterSound {
-    constructor() {
+    constructor(version = 0) {
+      this.score = scores[version] || scores[0];
       this.muted = this.paused = false;
       this.nextBar = 0;
       this.chord = chords.D;
@@ -69,6 +150,37 @@
       this.music = ctx.createGain();
       this.music.connect(this.bus);
 
+      // Build the instrument shapes just once, including a short sample of
+      // loose metal bells rattling in succession, played at different speeds.
+      const wave = partials => ctx.createPeriodicWave(new Float32Array(partials.length),
+        new Float32Array(partials));
+      this.strings = wave([0,1,.41,.19,.145,.083,.045,.02,.025,.02]);
+      this.cello = wave([0,1,.57,.27,.12,.06]);
+      this.harp = wave([0,1,.34,.14,.12,.043,.018]);
+      this.reed = wave([0,1,.095,.16,.03,.025]);
+      this.left = ctx.createStereoPanner();
+      this.right = ctx.createStereoPanner();
+      this.left.pan.value = -.39;
+      this.right.pan.value = .39;
+      this.left.connect(this.music);
+      this.right.connect(this.music);
+      const rate = 24000;
+      this.rattle = ctx.createBuffer(1, rate * .34, rate);
+      const rattle = this.rattle.getChannelData(0);
+      [0,.013,.028,.034,.049,.067].forEach((delay, index) => {
+        const offset = Math.round(delay * rate);
+        const f = [2830,3780,2320,3290,2570,4050][index];
+        let last = 0;
+        for (let i = 0; i < rate * .26; i++) {
+          const t = i / rate, angle = t * f * 2 * Math.PI;
+          const hiss = Math.random() - .5;
+          const strike = Math.sin(angle) + .75 * Math.sin(angle * 1.53) +
+            .45 * Math.sin(angle * 2.13) + 1.8 * (hiss - last);
+          rattle[offset+i] += .14 * strike * Math.min(1, t*900) * Math.exp(-26*t);
+          last = hiss;
+        }
+      });
+
       this.powder = ctx.createBuffer(1, ctx.sampleRate * .24, ctx.sampleRate);
       const noise = this.powder.getChannelData(0);
       for (let i = 0; i < noise.length; i++) noise[i] = 2 * Math.random() - 1;
@@ -101,8 +213,9 @@
       else this.ctx.resume().catch(() => {});
     }
 
-    _tone(dest, at, frequency, level, attack, tail, endFrequency) {
+    _tone(dest, at, frequency, level, attack, tail, endFrequency, wave) {
       const o = this.ctx.createOscillator(), envelope = this.ctx.createGain();
+      if (wave) o.setPeriodicWave(wave);
       o.frequency.value = frequency;
       if (endFrequency) o.frequency.exponentialRampToValueAtTime(endFrequency, at + tail * .74);
       const gain = envelope.gain;
@@ -127,36 +240,146 @@
       this._tone(panner, at, f*5.38, level*.035, .003, tail*.09);
     }
 
+    _shake(dest, at, speed, level) {
+      const bell = this.ctx.createBufferSource(), gain = this.ctx.createGain();
+      bell.buffer = this.rattle;
+      bell.playbackRate.value = speed;
+      gain.gain.value = level;
+      bell.connect(gain).connect(dest);
+      bell.start(at);
+    }
+
+    _bow(dest, key, at, level, duration, wave, cents = 0) {
+      const o = this.ctx.createOscillator(), envelope = this.ctx.createGain();
+      o.setPeriodicWave(wave);
+      o.frequency.value = hz(key);
+      o.detune.value = cents;
+      const gain = envelope.gain;
+      gain.setValueAtTime(0, at);
+      gain.linearRampToValueAtTime(level, at + duration * .29);
+      gain.linearRampToValueAtTime(level * .76, at + duration * .86);
+      gain.exponentialRampToValueAtTime(.00001, at + duration + .48);
+      o.connect(envelope).connect(dest);
+      o.start(at);
+      o.stop(at + duration + .5);
+    }
+
+    _chime(dest, key, at, level, ring) {
+      const f = hz(key);
+      // The short upper modes sparkle then leave space for the next note.
+      const v = level * Math.min(1.15, 2 ** ((75 - key) / 24));
+      this._tone(dest, at, f, v, .008, ring);
+      this._tone(dest, at, f*1.003, v*.26, .013, ring*.74);
+      this._tone(dest, at, f*2.013, v*.25, .004, ring*.38);
+      this._tone(dest, at, f*4.08, v*.11, .002, ring*.18);
+    }
+
+    _line(line, at, response) {
+      const {eighth, pulse, bars, length} = this.score;
+      const notes = [];
+      line.split(" ").forEach((group, i) => {
+        for (let j = 0; j < group.length; j++) {
+          if (group[j] !== ".") notes.push([i + j/group.length, pitches[group[j]]]);
+        }
+      });
+      notes.forEach(([beat, key], i) => {
+        const hold = ((notes[i+1]?.[0] ?? length) - beat) * eighth;
+        const t = at + beat*eighth + .005*Math.sin(i+key);
+        const weight = beat === 0 ? 1 : beat%pulse === 0 ? .92 : beat%1 ? .57 : .76;
+        if (response) {
+          if (bars === clockwork) this._chime(this.right, key, t, .062*weight, 1.7);
+          else this._bow(this.right, key, t, .047*weight, hold, this.reed, 3);
+          return;
+        }
+        const ring = bars === clockwork ? 1.56 : bars === sleigh ? 1.98 : 2.48;
+        this._chime(bars === clockwork ? this.left : this.music, key, t,
+          .114*weight, ring + hold*1.65);
+        if (bars === waltz) {
+          this._bow(this.music, key, t, .035*weight, hold, this.reed, -4);
+        } else if (this.nextBar >= bars.length - 8 && beat%pulse === 0) {
+          this._chime(this.right, key+12, t+.018, .033, 2.1);
+        }
+      });
+    }
+
+    _accompany(notes, at) {
+      const {eighth, bars, length} = this.score;
+      const bar = this.nextBar;
+      const low = notes[0];
+      const soft = bar >= 16 && bar < (bars === clockwork ? 24 : 28);
+      const peak = bar >= bars.length-8 || (bars === waltz && soft);
+      const volume = peak ? 1.1 : soft ? .8 : 1;
+      const pluck = (step, key, level, tail = 1.45) => {
+        const dest = step%2 ? this.left : this.right;
+        this._tone(dest, at + step*eighth + .006, hz(key), level*volume, .008, tail, 0, this.harp);
+      };
+      const bass = (step, key, level) => {
+        this._tone(this.music, at + step*eighth, hz(key), level*volume, .025,
+          bars === waltz ? 4.2 : 2.75, 0, this.cello);
+      };
+
+      // Overlapping bows, spread across the stage with a slow natural beat.
+      const warmth = (bars === waltz ? .034 : bars === sleigh ? .026 : .02) * volume;
+      for (let i = 1; i <= 3; i++) {
+        const onset = at + .022*i;
+        const duration = eighth*length;
+        this._bow(this.left, notes[i], onset, warmth, duration, this.strings, -5+i);
+        this._bow(this.right, notes[i], onset+.027, warmth*.78, duration, this.strings, 5-i);
+      }
+      bass(0, low, .101);
+      if (bars === sleigh) {
+        bass(3, notes[1] - 12, .069);
+        pluck(1, notes[2], .05);
+        pluck(2, notes[3], .048);
+        pluck(4, notes[1], .05);
+        pluck(5, notes[2], .044);
+        this._shake(this.left, at, .93 + .04*(bar%3), soft ? .039 : .079);
+        this._shake(this.right, at+3*eighth, 1.07, soft ? .03 : .062);
+        if (!soft) {
+          this._shake(this.right, at+2*eighth, 1.12, .029);
+          this._shake(this.left, at+5*eighth, .95, .042);
+        }
+      } else if (bars === waltz) {
+        this._bow(this.music, low+12, at, .038, eighth*length, this.cello, 3);
+        pluck(1, notes[1], .046, 2);
+        pluck(2, notes[2], .056, 2.4);
+        pluck(2.07, notes[3], .049, 2.3);
+        pluck(4, notes[1], .05, 2.2);
+        pluck(4.08, notes[2], .044, 2.1);
+        if (bar%2 || peak) this._chime(this.right, notes[3]+12, at+5*eighth, .038, 2.8);
+        if (peak) this._shake(this.left, at, .9, .044);
+      } else {
+        bass(4, notes[1]-12, .084);
+        [1,3,5,7].forEach((step,i) => {
+          pluck(step, notes[[1,2,1,3][i]], .061, 1.05);
+          pluck(step+.045, notes[[3,3,2,2][i]], .044, .98);
+        });
+        if (!soft) {
+          this._shake(this.right, at+2*eighth, .91, .062);
+          this._shake(this.left, at+6*eighth, 1.12, .055);
+        }
+      }
+      if (bar%8 === 7) {
+        // A little upward harp sweep under the pickup to the next phrase.
+        for (let n = 0; n < 6; n++) {
+          const key = notes[1 + n%3] + (n < 3 ? 0 : 12);
+          pluck(length-2 + n/3, key, .032 + n*.003, 2);
+        }
+      }
+    }
+
     _schedule() {
       const now = this.ctx.currentTime;
       if (this.paused || this.nextAt > now + .55) return;
       if (this.nextAt < now) this.nextAt = now + .04;
-      const [chord, ...melody] = song[this.nextBar];
-      const notes = this.chord = chords[chord];
-      const at = this.nextAt;
-      const bridge = this.nextBar >= 16 && this.nextBar < 20;
-      const eighth = 60 / ((bridge ? 40 : 48) * 3);
-      // Stagger the entrances so that the soft choir swells behind the bells.
-      notes.forEach((key,i) => {
-        const vol = i === 0 ? .069 : .038;
-        this._tone(this.music, at + .04*i, hz(key), vol, .76 + .08*i, 5.35);
-        if (i) this._tone(this.music, at + .06*i, hz(key)*.997, vol*.37, 1, 4.7);
-      });
-      if (bridge) {
-        this._bell([50,47,55,57][this.nextBar-16], at, .068, -.18, 5.2, this.music);
-        if (this.nextBar === 19) this._bell(50, at+3*eighth, .064, .14, 4.5, this.music);
-      } else if (this.nextBar % 4 !== 3) {
-        this._bell(notes[1]+12, at+eighth*1.03, .028, -.29, 3.0, this.music);
-        this._bell(notes[2]+12, at+eighth*3.99, .024, .23, 3.3, this.music);
-      }
-      for (let j = 0; j < melody.length; j += 2) {
-        const beat = melody[j], key = melody[j+1];
-        const weight = beat === 0 ? .094 : beat === 3 ? .081 : .063;
-        this._bell(key, at + beat*eighth + .012*Math.sin(key), weight * (key > 80 ? .76 : 1),
-          .21 * Math.sin(this.nextBar*.91 + j*.34), 4.6, this.music);
-      }
-      this.nextAt += 6 * eighth;
-      this.nextBar = (this.nextBar + 1) % song.length;
+      const {bars, length, eighth} = this.score;
+      const [chord, melody, answer] = bars[this.nextBar];
+      this.chord = chords[chord];
+      this._accompany(this.chord, this.nextAt);
+      this._line(melody, this.nextAt, false);
+      if (answer) this._line(answer, this.nextAt, true);
+      this.nextAt += length * eighth;
+      this.nextBar = (this.nextBar + 1) % bars.length;
     }
 
     _puff() {
