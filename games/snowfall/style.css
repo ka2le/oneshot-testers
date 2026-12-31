@@ -5,9 +5,9 @@
   font-display: swap;
 }
 @font-face {
-  font-family: Lora;
-  src: url("art/lora.woff2") format("woff2");
-  font-weight: 600;
+  font-family: Caveat;
+  src: url("art/caveat.woff2") format("woff2");
+  font-weight: 700;
   font-display: swap;
 }
 :root {
@@ -75,22 +75,21 @@ button:focus-visible { outline: 2px solid #fff4bc }
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: .55em;
+  gap: .32em;
   min-width: calc(3.35 * var(--play-height));
   height: var(--play-height);
-  padding: 0 1.5em;
+  padding: 0 .98em;
   border-radius: 100px;
   border: 1.5px solid #ffffff;
   background: linear-gradient(175deg, #fff 6%, #e8f7ff 62%, #c2e0f9 100%);
   box-shadow: inset 0 -2px 3px #8db4d94d, 0 0 0 4px #dcefff1f, 0 6px 26px #031b5052, 0 0 35px #afeaff26;
   color: #183966;
-  font-size: calc(.41 * var(--play-height));
-  line-height: 1;
-  font-weight: 600;
+  font: 700 calc(.57 * var(--play-height))/1 Caveat, cursive;
   letter-spacing: .01em;
   white-space: nowrap;
 }
-#start svg { width: .84em; height: .84em; fill: currentColor }
+#start svg { width: .53em; height: .53em; fill: currentColor }
+#start span { padding-bottom: .07em }
 #guide {
   top: calc(var(--play-y) + var(--play-height) * .5 + clamp(22px, 3.8dvh, 42px));
   font-size: clamp(14px, 2vmin, 21px);
@@ -152,8 +151,8 @@ button:active { filter: brightness(.9) }
   left: 50%;
   transform: translateX(-50%);
   height: var(--control);
-  font: 600 min(9vw, clamp(32px, 5.3vmin, 58px))/var(--control) Lora, serif;
-  font-variant-numeric: tabular-nums;
+  font: 700 min(11vw, clamp(40px, 6.6vmin, 72px))/var(--control) Caveat, cursive;
+  letter-spacing: .025em;
   text-shadow: 0 1px 3px #081635, 0 2px 9px #0e2151, 0 0 22px #2c699f;
   pointer-events: none;
 }
@@ -162,9 +161,9 @@ button:active { filter: brightness(.9) }
 [data-view="paused"] #menu { background: #06112d85; backdrop-filter: blur(6px) }
 #paused { top: calc(var(--play-y) - var(--play-height) * .5 - clamp(38px, 8vmin, 100px)) }
 #result { top: 36%; width: 100% }
-h2 { font: 600 clamp(32px, 6vmin, 86px)/1.1 Lora, serif }
-#total { font: 600 min(12vw, clamp(46px, 9.5vmin, 116px))/1.32 Lora, serif; margin: .08em 0 }
-#record { font-size: clamp(15px, 2.3vmin, 28px); color: #d3ecff; letter-spacing: .06em }
+h2 { font: 700 clamp(38px, 7.5vmin, 96px)/1.05 Caveat, cursive }
+#total { font: 700 min(14vw, clamp(56px, 11.5vmin, 136px))/1.08 Caveat, cursive; margin: .04em 0 .1em; letter-spacing: .02em }
+#record { font: 700 clamp(23px, 3.3vmin, 36px)/1 Caveat, cursive; color: #d3ecff; letter-spacing: .02em }
 [data-view="over"] #menu { --play-y: 59% }
 [data-view="paused"] #menu { --play-y: 53% }
 @media (pointer: coarse) {
@@ -191,9 +190,9 @@ h2 { font: 600 clamp(32px, 6vmin, 86px)/1.1 Lora, serif }
   #menu { --play-height: 44px; --play-y: 46% }
   #guide { top: calc(var(--play-y) + var(--play-height) * .5 + 17px); font-size: 13px }
   #result { top: 28% }
-  #result h2 { font-size: 7.5dvh }
-  #total { font-size: min(11dvh, 12vw) }
-  #record { font-size: max(13px, 4.2dvh) }
+  #result h2 { font-size: 9dvh }
+  #total { font-size: min(13dvh, 14vw) }
+  #record { font-size: max(18px, 5.2dvh) }
   [data-view="over"] #menu { --play-y: 55% }
 }
 @media (max-height: 535px) and (max-aspect-ratio: 6/5) {

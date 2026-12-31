@@ -6,7 +6,8 @@
   const score = get("score");
   const game = new Ascent();
   const scene = new SnowScene(canvas, game);
-  const audio = globalThis.WinterSound ? new WinterSound() : null;
+  const music = Number(new URLSearchParams(location.search).get("music")) || 1;
+  const audio = globalThis.WinterSound ? new WinterSound(music - 1) : null;
   const arrows = new Set();
   let view = "loading", best = 0, muted = false, target = .5;
   let lastFrame, pointer = null, overAt = -Infinity;
@@ -95,7 +96,7 @@
       const edge = scene.foxWidth * .38 / scene.w;
       if (arrows.size) {
         const direction = Number(arrows.has("ArrowRight")) - Number(arrows.has("ArrowLeft"));
-        target = Math.min(1 - edge, Math.max(edge, target + direction * dt * 1.35));
+        target = Math.min(1 - edge, Math.max(edge, target + direction * dt * 1.08));
       }
       const aiming = Math.min(1 - edge, Math.max(edge, target));
       for (const event of game.step(dt, aiming)) {
@@ -104,7 +105,7 @@
           break;
         }
         const {x, y, gold, row, points} = event;
-        scene.puff(x, y, gold, points);
+        scene.puff(x, y, gold, points, event.fromBelow);
         score.textContent = game.score.toLocaleString("en-US");
         score.className = gold ? "gold" : "";
         void score.offsetWidth;
@@ -197,7 +198,7 @@
     }
   });
   window.addEventListener("keyup", e => {
-    if (arrows.delete(e.code)) target = game.x;
+    if (arrows.delete(e.code)) target = game.x + game.vx * .04;
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
