@@ -1,4 +1,9 @@
 {
+  "snowfall/index.html": {
+    "game": "Snowfall",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
   "sword-island/index.html": {
     "game": "Sword Island",
     "family": "Claude",
