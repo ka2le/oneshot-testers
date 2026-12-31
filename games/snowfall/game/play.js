@@ -7,8 +7,9 @@
   const game = new Ascent();
   const scene = new SnowScene(canvas, game);
   const audio = globalThis.WinterSound ? new WinterSound() : null;
+  const arrows = new Set();
   let view = "loading", best = 0, muted = false, target = .5;
-  let lastFrame, pointer = null, overAt = -Infinity, keyboard = 0;
+  let lastFrame, pointer = null, overAt = -Infinity;
   try {
     best = Number(localStorage.getItem("snowfall.best")) || 0;
     muted = localStorage.getItem("snowfall.muted") === "yes";
@@ -44,7 +45,7 @@
 
   function start() {
     if (view === "error") return location.reload();
-    if (view === "playing" || view === "loading" || performance.now() - overAt < 350) return;
+    if (view === "playing" || view === "loading") return;
     audio?.unlock();
     if (view === "paused") {
       audio?.pause(false);
@@ -66,7 +67,7 @@
 
   function freeze() {
     if (view !== "playing") return;
-    keyboard = 0;
+    arrows.clear();
     target = game.x;
     pointer = null;
     audio?.pause(true);
@@ -75,7 +76,7 @@
 
   function finish() {
     pointer = null;
-    keyboard = 0;
+    arrows.clear();
     const record = game.score > best;
     best = Math.max(best, game.score);
     try { localStorage.setItem("snowfall.best", String(best)); } catch {}
@@ -92,8 +93,9 @@
     lastFrame = now;
     if (view === "playing") {
       const edge = scene.foxWidth * .38 / scene.w;
-      if (keyboard) {
-        target = Math.min(1 - edge, Math.max(edge, target + keyboard * dt * 1.35));
+      if (arrows.size) {
+        const direction = Number(arrows.has("ArrowRight")) - Number(arrows.has("ArrowLeft"));
+        target = Math.min(1 - edge, Math.max(edge, target + direction * dt * 1.35));
       }
       const aiming = Math.min(1 - edge, Math.max(edge, target));
       for (const event of game.step(dt, aiming)) {
@@ -117,12 +119,16 @@
   function aim(e) {
     if (view === "paused" || view === "error") return;
     target = e.clientX / scene.w;
-    keyboard = 0;
+    arrows.clear();
   }
 
   stage.addEventListener("pointerdown", e => {
-    if (e.target.closest("button") || !e.isPrimary || e.button !== 0) return;
+    if (e.target.closest("nav") || !e.isPrimary || e.button !== 0) return;
+    if (view === "loading" || view === "error") return;
+    // Guard stray landings on the canvas, but always honor Play again.
+    if (view === "over" && !play.contains(e.target) && performance.now() - overAt < 350) return;
     e.preventDefault();
+    // Capture on the stage so the drag survives the Play button hiding.
     pointer = e.pointerId;
     stage.setPointerCapture(pointer);
     aim(e);
@@ -130,21 +136,16 @@
   });
   stage.addEventListener("pointermove", e => {
     if (e.target.closest("nav")) return;
-    if (e.isPrimary && (e.pointerType === "mouse" || pointer === e.pointerId)) aim(e);
+    if (pointer === e.pointerId || (pointer === null && e.pointerType === "mouse")) aim(e);
   });
   for (const name of ["pointercancel", "lostpointercapture", "pointerup"]) {
     stage.addEventListener(name, e => {
-      if (e.pointerId === pointer) pointer = null;
+      if (e.pointerId !== pointer) return;
+      pointer = null;
+      // Some mobile browsers grant audio playback only on release.
+      if (name === "pointerup" && view === "playing" && audio?.ctx?.state === "suspended") audio.unlock();
     });
   }
-  play.addEventListener("pointerdown", e => {
-    if (!e.isPrimary || e.button !== 0 || view === "error") return;
-    // Beginning a drag directly on Play must keep steering after Play hides.
-    pointer = e.pointerId;
-    stage.setPointerCapture(pointer);
-    aim(e);
-    start();
-  });
   play.addEventListener("click", start);
   pause.addEventListener("click", freeze);
   sound.addEventListener("click", () => {
@@ -174,14 +175,14 @@
     button.addEventListener("click", e => {
       if (held && e.detail) e.stopImmediatePropagation();
       held = false;
-      button.blur();
+      if (e.detail) button.blur();
     }, true);
   }
 
   window.addEventListener("keydown", e => {
     if (e.altKey || e.ctrlKey || e.metaKey) return;
     if (e.code === "Space") {
-      if (document.activeElement?.matches("button:focus-visible")) return;
+      if (document.activeElement?.matches("nav button:focus-visible")) return;
       e.preventDefault();
       if (!e.repeat) start();
     } else if (e.code === "Escape" && !e.repeat) {
@@ -189,15 +190,14 @@
       else if (view === "paused") start();
     } else if (e.code === "ArrowLeft" || e.code === "ArrowRight") {
       e.preventDefault();
-      if (!e.repeat) target = game.x;
-      keyboard = e.code === "ArrowLeft" ? -1 : 1;
+      if (!e.repeat) {
+        target = game.x;
+        arrows.add(e.code);
+      }
     }
   });
   window.addEventListener("keyup", e => {
-    if (e.code === "ArrowLeft" || e.code === "ArrowRight") {
-      keyboard = 0;
-      target = game.x;
-    }
+    if (arrows.delete(e.code)) target = game.x;
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {

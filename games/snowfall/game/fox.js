@@ -45,14 +45,14 @@
     return "rest" + swish[frame % swish.length];
   }
 
-  // Timed airborne drawings. Compress, extend and tuck on the way up.
-  // Choose the final reaching poses by time to the actual landing plane.
+  // Timed airborne drawings. Hold the dive on long falls. Only advance
+  // into the last two drawings when a landing is actually within reach.
   const jump = [
     [.03, "land"], [.06, "recover"], [.091, "push"], [.129, "spring"],
     [.171, "launch"], [.218, "climb"], [.263, "rise1"], [.311, "rise2"],
     [.357, "gather"], [.405, "apex"], [.451, "unfold"], [.497, "float"],
     [.558, "glide"], [.632, "extend"], [.693, "fall"], [.77, "descend"],
-    [.87, "brake"], [.97, "dive"], [Infinity, "touch"]
+    [.87, "brake"], [Infinity, "dive"]
   ];
 
   function flying(elapsed, first, landing) {
@@ -60,14 +60,16 @@
     if (landing < .023) return "absorb";
     if (landing < .048) return "touch";
     if (landing < .079) return "dive";
-    if (landing < .104) return "brake";
+    if (landing < .104 && elapsed < .77) return "brake";
     return jump.find(([until]) => elapsed < until)[1];
   }
 
-  // Register the torso as the legs fold in flight. All contact frames use
-  // their unmodified paw baselines.
-  const lift = {rise1:-10, rise2:22, gather:20, apex:20, unfold:9, float:32,
-    glide:32, extend:30, fall:-17, descend:-12};
+  // Register the chest and muzzle across sheets as the legs fold and
+  // extend in flight. Keep the original paw anchors through contact.
+  const lift = {spring:-16, launch:-19, climb:6, rise1:-12, rise2:24,
+    gather:21, apex:34, unfold:28, float:45, glide:30, extend:32,
+    fall:-6, descend:-5};
+  const shift = {rise1:-8, glide:-11, extend:-10, fall:-17, descend:-13, dive:5};
 
   function draw(c, art, pose, t, x, y, width, facing) {
     if (!pose) pose = idlePose(t);
@@ -76,7 +78,7 @@
     c.save();
     c.translate(x, y);
     c.scale(unit * facing, unit);
-    c.drawImage(art[sheet], sx, sy, sw, sh, sx - ax, sy - ay - (lift[pose] || 0), sw, sh);
+    c.drawImage(art[sheet], sx, sy, sw, sh, sx - ax + (shift[pose] || 0), sy - ay - (lift[pose] || 0), sw, sh);
     c.restore();
   }
 
