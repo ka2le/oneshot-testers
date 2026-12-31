@@ -48,6 +48,11 @@
     "family": "OpenAI",
     "model": "Astra 6.3"
   },
+  "shark-show/index.html": {
+    "game": "Shark Show",
+    "family": "OpenAI",
+    "model": "Astra 6.3"
+  },
   "snowman-attack/index.html": {
     "game": "Snowman Attack",
     "family": "OpenAI",
