@@ -11,6 +11,7 @@
   const arrows = new Set();
   let view = "loading", best = 0, muted = false, target = .5;
   let lastFrame, pointer = null, overAt = -Infinity;
+  let fullscreenOnRelease = false;
   try {
     best = Number(localStorage.getItem("snowfall.best")) || 0;
     muted = localStorage.getItem("snowfall.muted") === "yes";
@@ -44,10 +45,24 @@
     if (document.activeElement?.hidden) document.activeElement.blur();
   }
 
-  function start() {
+  async function enterFullscreen() {
+    if (document.fullscreenElement || document.webkitFullscreenElement) return;
+    const root = document.documentElement;
+    const request = root.requestFullscreen || root.webkitRequestFullscreen;
+    try {
+      await request?.call(root);
+    } catch { /* Continue the jump in the current window if fullscreen is blocked. */ }
+  }
+
+  function start(event) {
     if (view === "error") return location.reload();
     if (view === "playing" || view === "loading") return;
     audio?.unlock();
+    if (view === "ready") {
+      // Touch and pen grant user activation on release. Start the jump immediately.
+      fullscreenOnRelease = event?.type === "pointerdown" && event.pointerType !== "mouse";
+      if (!fullscreenOnRelease) enterFullscreen();
+    }
     if (view === "paused") {
       audio?.pause(false);
     } else {
@@ -71,12 +86,14 @@
     arrows.clear();
     target = game.x;
     pointer = null;
+    fullscreenOnRelease = false;
     audio?.pause(true);
     show("paused");
   }
 
   function finish() {
     pointer = null;
+    fullscreenOnRelease = false;
     arrows.clear();
     const record = game.score > best;
     best = Math.max(best, game.score);
@@ -133,7 +150,7 @@
     pointer = e.pointerId;
     stage.setPointerCapture(pointer);
     aim(e);
-    start();
+    start(e);
   });
   stage.addEventListener("pointermove", e => {
     if (e.target.closest("nav")) return;
@@ -145,6 +162,8 @@
       pointer = null;
       // Some mobile browsers grant audio playback only on release.
       if (name === "pointerup" && view === "playing" && audio?.ctx?.state === "suspended") audio.unlock();
+      if (fullscreenOnRelease && name === "pointerup" && view === "playing") enterFullscreen();
+      fullscreenOnRelease = false;
     });
   }
   play.addEventListener("click", start);
@@ -207,6 +226,10 @@
     } else if (view !== "paused") audio?.pause(false);
   });
   window.addEventListener("blur", freeze);
+  // Browsers can consume Escape to leave fullscreen before the game sees it.
+  document.addEventListener("fullscreenchange", () => {
+    if (!document.fullscreenElement) freeze();
+  });
   window.addEventListener("resize", () => {
     scene.resize();
     if (view === "paused") scene.render(0, view);
