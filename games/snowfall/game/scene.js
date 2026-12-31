@@ -97,11 +97,20 @@
 
     puff(x, y, gold = false, points = 0) {
       const amount = this.reduced ? 5 : gold ? 48 : 25;
+      const radius = this.r / this.gap;
+      // Start the powder across the surface being struck. The opening
+      // jump kicks up a shallower spray from the snowbank.
       for (let i = 0; i < amount; i++) {
-        const a = rand() * tau, speed = .35 + rand() * 1.3;
+        const side = i % 2 ? 1 : -1;
+        const offset = rand() * .85;
+        const speed = this.reduced ? .35 : gold ? 1.24 : 1;
         this.puffs.push({
-          x, y, gold, age: 0, life: .32 + rand() * .56, size: .009 + rand() * .027,
-          vx: speed * Math.cos(a), vy: .61 + speed * Math.sin(a), glint: i % 4 === 1
+          x, y: y - (points ? radius * (.15 + rand() * .95) : 0),
+          dx: side * radius * offset, gold, age: 0,
+          life: .32 + rand() * .48, size: .007 + rand() ** 2 * .023,
+          vx: speed * side * (.7 + rand() * 1.5),
+          vy: speed * (.3 + rand() * 1.7 - offset),
+          glint: i % 5 === 1
         });
       }
       this.lastContact = this.game.time;
@@ -191,8 +200,17 @@
         const y = this.screenY(ball.y) + r;
         if (y + r * 2 < 0 || y - r * 2 > this.h) continue;
         const x = w * ball.x;
-        const opacity = alpha * smooth((y - .045*this.h) / (.10*this.h));
-        const shine = .58 + Math.sin(t * 2 + row) * .12;
+        // Let the white silhouette read when passing up through snow.
+        // The ball returns to full brightness before the descent.
+        const crossing = !preview && g.vy > 0
+          ? smooth(g.vy / 1.6) * smooth(1 - Math.abs(x - g.x*w) / (this.foxWidth*.7 + r)) *
+            smooth(1 - Math.abs(y - this.screenY(g.y) + this.foxWidth*.36) / (this.foxWidth*.56 + r))
+          : 0;
+        const opacity = alpha * smooth((y - .045*this.h) / (.10*this.h)) * (1 - .5*crossing);
+        const approach = !preview && g.vy < 0 && g.y >= ball.y
+          ? smooth(1 - (g.y - ball.y) / .55) * smooth(1 - Math.abs(g.x - ball.x) / g.reach)
+          : 0;
+        const shine = .58 + Math.sin(t * 2 + row) * .12 + approach * .3;
         c.globalAlpha = opacity * (gold ? .95 : shine);
         c.drawImage(gold ? this.amber : this.blue, x - 2*r, y - 2*r, r*4, r*4);
         c.globalAlpha = opacity;
@@ -201,6 +219,10 @@
         } else {
           const left = row % 2 ? 48 : 768;
           c.drawImage(art.snow, left, 45, 630, 636, x-r*1.04, y-r*1.05, r*2.08, r*2.1);
+        }
+        if (approach > 0) {
+          c.globalAlpha = opacity * approach * .58;
+          c.drawImage(this.shadow, x - r*.64 + (g.x - ball.x)*w*.45, y - r*1.08, r*1.28, r*.39);
         }
         for (let i = 0; i < 5; i++) {
           const pulse = Math.sin(t * (1.8 + i*.27) + row * 7 + i * 2.3);
@@ -219,7 +241,12 @@
       const idleWidth = Math.min(.295*h, .49*w);
       const intro = preview ? 1 : 1 - smooth(g.time / .32);
       const width = this.foxWidth + (idleWidth - this.foxWidth) * intro;
-      const x = (preview ? .5 : g.x) * w + intro * width * .135;
+      // On narrow screens leave a sliver of sky between the first
+      // snowball and the muzzle or the high sweep of the tail.
+      const near = g.balls[0];
+      const bias = intro && g.phase !== "over" && near?.row === 1
+        ? Math.sign(.5 - near.x) * .06 * smooth((idleWidth / w - .36) / .13) : 0;
+      const x = (preview ? .5 : g.x) * w + intro * width * (.135 + bias);
       let y = preview ? h - .78*this.gap : this.screenY(g.y);
       if (y > h + width) return;
       let pose;
@@ -228,29 +255,39 @@
         const remaining = g.timeToLanding();
         pose = Fox.flying(elapsed, !g.score, remaining);
         // Briefly plant the paws on contact, then ease back into the arc.
-        if (elapsed < .085) {
-          y += (g.y - this.lastPlane) * this.gap * (1-smooth(elapsed / .085));
+        if (elapsed < .135) {
+          y += (g.y - this.lastPlane) * this.gap * (1-smooth((elapsed - .035) / .1));
         }
       }
       if (intro > 0) {
         c.globalAlpha = .68 * intro;
-        c.drawImage(this.shadow, x - width*.57, h - .78*this.gap - width*.051, width, width*.116);
+        const base = h - .78*this.gap + (1 - this.ground) * h * .56;
+        c.drawImage(this.shadow, w*.5 - width*(.435 - bias), base - width*.051, width, width*.116);
         c.globalAlpha = 1;
       }
       Fox.draw(c, art, pose, t, x, y, width, this.facing);
     }
 
     particles(dt) {
-      const {ctx:c, w, h, gap} = this;
+      const {ctx:c, w, h, gap, r:radius} = this;
+      // A soft flash briefly holds the volume of the broken snowball.
+      if (!this.reduced) for (const p of this.points) {
+        if (p.age > .25) continue;
+        const spread = smooth(p.age / .25);
+        const size = radius * (1.45 + spread);
+        c.globalAlpha = .8 * (1 - spread);
+        c.drawImage(p.gold ? this.amber : this.ice,
+          w*p.x - size, this.screenY(p.y) + radius*.64 - size*.66, size*2, size*1.32);
+      }
       this.puffs = this.puffs.filter(p => (p.age += dt) < p.life);
       for (const p of this.puffs) {
         const k = 1 - p.age / p.life;
-        const x = w * p.x + p.vx * p.age * gap;
-        const y = this.screenY(p.y + p.age * (p.vy - p.age * 2.15));
+        const x = w * p.x + (p.dx + p.vx * p.age / (1 + p.age * 1.4)) * gap;
+        const y = this.screenY(p.y + p.age * (p.vy - p.age * 2.45));
         const r = gap * p.size * (.4 + k);
-        c.globalAlpha = Math.sqrt(k);
+        c.globalAlpha = smooth(k * 1.45);
         const color = p.gold ? "#ffe89c" : "#e4f9ff";
-        if (p.glint) sparkle(c, x, y, r * 2.2, color);
+        if (p.glint) sparkle(c, x, y, r * (1.7 + Math.sin((1-k)*Math.PI)), color);
         else {
           c.fillStyle = color;
           c.beginPath();
@@ -264,12 +301,12 @@
       c.shadowColor = "#052151";
       c.shadowBlur = 7;
       for (const p of this.points) {
-        c.globalAlpha = clamp((.83-p.age)*3.1);
+        c.globalAlpha = smooth((p.age-.05)/.1) * smooth((.83-p.age)*3.1);
         const font = clamp(.035*h, 19, 38) * (p.gold ? 1.34 : 1);
         c.font = "600 " + font + "px Lora,serif";
         c.fillStyle = p.gold ? "#ffe59d" : "#ffffff";
         const offset = c.measureText(p.text).width/2 + 5;
-        c.fillText(p.text, clamp(w*p.x, offset, w-offset), this.screenY(p.y + p.age*.66) + font*.55);
+        c.fillText(p.text, clamp(w*p.x, offset, w-offset), this.screenY(p.y + p.age*.62) + radius + font*.4);
       }
       c.restore();
       c.globalAlpha = 1;
@@ -281,9 +318,12 @@
       if (!this.reduced) this.clock += dt;
       this.ground = preview ? 1 : 1 - smooth(g.time / .68);
       this.lift = preview ? 0 : smooth(g.time / .69);
-      if (!preview && Math.abs(g.x - this.lastX) * this.w > this.foxWidth * .034) {
-        this.facing = g.x > this.lastX ? 1 : -1;
-        this.lastX = g.x;
+      if (!preview) {
+        // Measure a turn from the furthest point travelled. Tiny steering
+        // corrections around a landing should not flip the whole sprite.
+        const travel = (g.x - this.lastX) * this.facing * this.w;
+        if (travel < -this.foxWidth * .11) this.facing *= -1;
+        if (travel > 0 || travel < -this.foxWidth * .11) this.lastX = g.x;
       }
       this.sky();
       this.flakes(false);
