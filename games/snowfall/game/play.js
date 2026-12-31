@@ -6,7 +6,7 @@
   const score = get("score");
   const game = new Ascent();
   const scene = new SnowScene(canvas, game);
-  const music = Number(new URLSearchParams(location.search).get("music")) || 1;
+  const music = Number(new URLSearchParams(location.search).get("music")) || 2;
   const audio = globalThis.WinterSound ? new WinterSound(music - 1) : null;
   const arrows = new Set();
   let view = "loading", best = 0, muted = false, target = .5;
