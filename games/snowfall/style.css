@@ -77,11 +77,11 @@ button {
   color: inherit;
   border: none;
   padding: 0;
-  outline-offset: 5px;
+  outline-offset: 0;
   cursor: pointer;
   transition: background-color .18s, filter .18s, box-shadow .22s;
 }
-button:focus-visible { outline: 2px solid #fff4bc }
+button:focus-visible { outline: 3px solid #ffdb85 }
 #start {
   display: flex;
   align-items: center;
@@ -89,7 +89,7 @@ button:focus-visible { outline: 2px solid #fff4bc }
   min-width: calc(3.1 * var(--play-height));
   height: var(--play-height);
   padding: 0 .83em;
-  border-radius: 54% 46% 52% 48% / 57% 47% 53% 43%;
+  border-radius: var(--play-height);
   background: linear-gradient(168deg, #fffefa 19%, #edf7ff 76%, #d7edff);
   box-shadow: 0 5px 25px #04184250, 0 0 22px #81ceff30;
   color: #102855;
@@ -98,17 +98,6 @@ button:focus-visible { outline: 2px solid #fff4bc }
   white-space: nowrap;
   transition: box-shadow .22s, scale .2s, filter .2s;
 }
-#start::before {
-  content: "";
-  position: absolute;
-  inset: -6px -9px;
-  border: solid #f5fbffcf;
-  border-width: 1px 2px 1.5px 1px;
-  border-radius: 47% 53% 48% 52% / 51% 45% 55% 49%;
-  transform: rotate(-2.2deg);
-}
-#start:focus-visible { outline: none }
-#start:focus-visible::before { border: 3px solid #fff4bc }
 #start span { transform: translate(-.04em, .05em) }
 :is([data-view="paused"], [data-view="error"]) #start span { transform: translate(-.04em, .17em) }
 #guide {
@@ -137,10 +126,8 @@ nav {
   place-items: center;
   width: var(--control);
   height: var(--control);
-  background-color: #07173960;
-  border: solid #d5efffb0;
-  border-width: 1px 1px 1.6px 1.2px;
-  border-radius: 51% 49% 53% 47% / 47% 52% 48% 53%;
+  background-color: #07173985;
+  border-radius: 50%;
 }
 .round svg { width: 54%; height: 54% }
 #fullscreen.active .expand, #fullscreen:not(.active) .shrink { display: none }

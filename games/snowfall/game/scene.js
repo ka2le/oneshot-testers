@@ -5,6 +5,7 @@
   const smooth = x => clamp(x) ** 2 * (3 - 2 * clamp(x));
   const wrap = (n, max) => ((n % max) + max) % max;
   const rand = Math.random;
+  const spriteScale = .9;
 
   function sparkle(c, x, y, r, color) {
     c.fillStyle = color;
@@ -81,12 +82,14 @@
       const g = this.game;
       this.gap = h / g.viewHeight;
       this.groundY = h + g.floor * this.gap;
-      this.r = Math.min(w * .049, Math.max(11, this.gap * .2));
-      this.foxWidth = Math.min(w * .175, Math.max(42, this.gap * .815));
+      this.r = spriteScale * Math.min(w * .049, Math.max(11, this.gap * .2));
+      this.foxWidth = spriteScale * Math.min(w * .175, Math.max(42, this.gap * .815));
       g.radius = this.r / this.gap;
-      g.pawReach = this.foxWidth * .17 / w;
-      g.reach = this.r * .95 / w + g.pawReach;
-      g.riseReach = this.foxWidth * .59 / this.gap;
+      // Include the full snowball and a little room around the outstretched paws.
+      g.pawReach = this.foxWidth * .22 / w;
+      g.reach = this.r / w + g.pawReach;
+      // Keep high undersides in reach as the balls shrink on later rows.
+      g.riseReach = this.foxWidth * .72 / this.gap;
       g.margin = Math.max(.085, .75 * this.foxWidth / w);
       this.count = this.reduced ? 20 : clamp(Math.round(w * h / 5200), 76, this.snow.length);
     }
@@ -277,7 +280,7 @@
 
     fox(preview) {
       const {ctx:c, game:g, art, w, h, clock:t} = this;
-      const idleWidth = Math.min(.226*h, .385*w);
+      const idleWidth = spriteScale * Math.min(.226*h, .385*w);
       const intro = preview ? 1 : 1 - smooth((g.time - .045) / .37);
       const width = this.foxWidth + (idleWidth - this.foxWidth) * intro;
       // On narrow screens leave a sliver of sky between the first
