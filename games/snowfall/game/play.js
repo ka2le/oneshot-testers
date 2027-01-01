@@ -10,7 +10,7 @@
   const audio = globalThis.WinterSound ? new WinterSound(music - 1) : null;
   const arrows = new Set();
   let view = "loading", best = 0, muted = false, target = .5;
-  let lastFrame, pointer = null, overAt = -Infinity;
+  let lastFrame, pointer = null, overAt = -Infinity, keyDownX = null;
   let fullscreenOnRelease = false;
   try {
     best = Number(localStorage.getItem("snowfall.best")) || 0;
@@ -81,10 +81,15 @@
     show("playing");
   }
 
+  function coastTarget() {
+    return view === "playing" ? game.x + game.vx * .04 : .5;
+  }
+
   function freeze() {
-    if (view !== "playing") return;
+    // Preserve an in-progress pointer sweep. Held keys are released on blur.
+    if (arrows.size) target = coastTarget();
     arrows.clear();
-    target = game.x;
+    if (view !== "playing") return;
     pointer = null;
     fullscreenOnRelease = false;
     audio?.pause(true);
@@ -93,6 +98,7 @@
 
   function finish() {
     pointer = null;
+    target = .5;
     fullscreenOnRelease = false;
     arrows.clear();
     const record = game.score > best;
@@ -108,25 +114,29 @@
 
   function tick(now) {
     const dt = Math.max(0, Math.min(.075, (now - lastFrame) / 1000));
-    lastFrame = now;
+    // A queued frame can predate the start or resume event in this paint.
+    lastFrame = Math.max(lastFrame, now);
     if (view === "playing") {
       const edge = scene.foxWidth * .38 / scene.w;
-      if (arrows.size) {
-        const direction = Number(arrows.has("ArrowRight")) - Number(arrows.has("ArrowLeft"));
-        target = Math.min(1 - edge, Math.max(edge, target + direction * dt * 1.08));
-      }
+      const direction = Number(arrows.has("ArrowRight")) - Number(arrows.has("ArrowLeft"));
+      if (direction) target = direction > 0 ? 1 - edge : edge;
       const aiming = Math.min(1 - edge, Math.max(edge, target));
-      for (const event of game.step(dt, aiming)) {
+      for (const event of game.step(dt, aiming, !!direction)) {
         if (event.type === "over") {
           finish();
           break;
         }
         const {x, y, gold, row, points} = event;
-        scene.puff(x, y, gold, points, event.fromBelow);
+        scene.puff(x, y, gold, points, event.fromBelow, game.flightTime);
+        // A fast chain can hit again before the previous pulse has finished.
+        // Rewind that animation without forcing a synchronous layout.
+        if (score.classList.contains("pop")) {
+          for (const a of score.getAnimations()) if (a.animationName === "pop") a.currentTime = 0;
+        }
         score.textContent = game.score.toLocaleString("en-US");
-        score.className = gold ? "gold" : "";
-        void score.offsetWidth;
-        score.classList.add("pop");
+        score.classList.toggle("gold", gold);
+        score.classList.toggle("long", game.score >= 10_000_000);
+        if (!scene.reduced) score.classList.add("pop");
         audio?.bounce(row, gold);
       }
     }
@@ -168,6 +178,9 @@
   }
   play.addEventListener("click", start);
   pause.addEventListener("click", freeze);
+  score.addEventListener("animationend", e => {
+    if (e.animationName === "pop") score.classList.remove("pop");
+  });
   sound.addEventListener("click", () => {
     muted = !muted;
     if (!muted) audio?.unlock();
@@ -210,14 +223,22 @@
       else if (view === "paused") start();
     } else if (e.code === "ArrowLeft" || e.code === "ArrowRight") {
       e.preventDefault();
-      if (!e.repeat) {
-        target = game.x;
+      if (!e.repeat && view !== "paused") {
+        keyDownX = !arrows.size && view === "playing" ? game.x : null;
+        target = coastTarget();
         arrows.add(e.code);
       }
     }
   });
   window.addEventListener("keyup", e => {
-    if (arrows.delete(e.code)) target = game.x + game.vx * .04;
+    if (!arrows.delete(e.code)) return;
+    target = coastTarget();
+    // A precise tap can start and finish entirely between animation frames.
+    // Keep at least a small nudge in that direction, even on a slow device.
+    if (keyDownX !== null) {
+      const step = Math.min(.025, scene.foxWidth * .25 / scene.w);
+      target = e.code === "ArrowRight" ? Math.max(target, keyDownX + step) : Math.min(target, keyDownX - step);
+    }
   });
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
@@ -227,9 +248,11 @@
   });
   window.addEventListener("blur", freeze);
   // Browsers can consume Escape to leave fullscreen before the game sees it.
-  document.addEventListener("fullscreenchange", () => {
-    if (!document.fullscreenElement) freeze();
-  });
+  for (const name of ["fullscreenchange", "webkitfullscreenchange"]) {
+    document.addEventListener(name, () => {
+      if (!document.fullscreenElement && !document.webkitFullscreenElement) freeze();
+    });
+  }
   window.addEventListener("resize", () => {
     scene.resize();
     if (view === "paused") scene.render(0, view);
@@ -237,7 +260,7 @@
 
   async function boot() {
     try {
-      await Promise.all([scene.load(), get("brand").querySelector("img").decode()]);
+      await Promise.all([scene.load(), document.fonts.ready]);
     } catch (error) {
       get("status").textContent = error.message + ". Keep the art folder next to index.html.";
       show("error");

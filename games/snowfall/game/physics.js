@@ -6,7 +6,7 @@
   const GRAVITY = 2 * HEIGHT / (APEX * APEX);
   const FLOOR = -0.99;
   const clamp = x => Math.max(0, Math.min(1, x));
-  const ramp = x => x <= 0 ? 0 : x < 1 ? x * x / 2 : x - 0.5;
+  const ramp = (x, span) => x <= 0 ? 0 : x < span ? x * x / (2 * span) : x - span / 2;
 
   class Ascent {
     constructor({ random = Math.random, radius = 0.19, reach = 0.025 } = {}) {
@@ -25,7 +25,9 @@
     reset() {
       this.phase = "ready";
       this.score = this.time = this.y = this.vy = this.vx = 0;
-      this.x = 0.5;
+      this.x = this._target = 0.5;
+      this._driving = false;
+      this._flight = 0;
       this._move = null;
       this.camera = FLOOR;
       this._cameraSpeed = 0;
@@ -41,13 +43,20 @@
       this._launch();
     }
 
+    get flightTime() {
+      return this._flight;
+    }
+
     _launch() {
       this._flight = 0;
       this._peak = this.y + HEIGHT;
-      this._launchCamera = this.camera;
-      // Keep tracking smoothly when multiple underside hits chain mid-jump.
-      this._launchSpeed = this.vy > 0 ? this._cameraSpeed : 0;
-      this._high = Math.max(this.camera, this._peak - 0.60 * this.viewHeight);
+      // The fox can reverse in an instant. The camera coasts to a stop on a
+      // landing and carries its upward velocity through chained underside hits.
+      this._launchSpeed = this._cameraSpeed;
+      this._brake = this._launchSpeed < 0
+        ? Math.min(.12, 2 * (this.camera - FLOOR) / -this._launchSpeed) : 0;
+      this._launchCamera = this.camera + this._launchSpeed * this._brake / 2;
+      this._high = Math.max(this._launchCamera, this._peak - 0.60 * this.viewHeight);
       this.vy = GRAVITY * APEX;
     }
 
@@ -69,47 +78,96 @@
       return ball.y - 2 * this.radius * this.sizeAt(ball.row) - this.riseReach;
     }
 
-    _planMove(target, rising) {
-      const dx = target - this.x;
+    _planMove({ x, vx, _move }, rising) {
+      const target = this._target;
+      const dx = target - x;
       const distance = Math.abs(dx);
-      const speed = Math.abs(this.vx);
-      if (speed && this.vx * dx <= 0) {
+      const speed = Math.abs(vx);
+      if (speed && vx * dx <= 0) {
         // On reversal, coast briefly to a stop before changing direction.
         // Keep this brake even if the pointer continues moving away.
-        if (this._move?.braking) return this._move;
-        const room = this.vx > 0 ? 1 - this.x : this.x;
+        if (_move?.braking) return _move;
+        const room = vx > 0 ? 1 - x : x;
         const duration = Math.min(.055, 2 * room / speed);
-        const stop = this.x + this.vx * duration / 2;
-        return { from: this.x, to: stop, velocity: this.vx, duration, age: 0, braking: true };
+        const stop = x + vx * duration / 2;
+        return { from: x, to: stop, velocity: vx, duration, age: 0, braking: true };
+      }
+      if (this._driving) {
+        // A held arrow has a constant cruise speed between two short ramps.
+        // Plan it once so steering is independent of keyboard repeat and FPS.
+        const rate = rising ? 1.08 : .96;
+        const ramp = Math.min(.12, distance / (rate + speed / 2));
+        const duration = ramp + (distance - speed * ramp / 2) / rate;
+        return { from: x, to: target, velocity: vx, duration, age: 0, rate: Math.sign(dx) * rate, ramp };
       }
       // Small corrections respond quickly. Long sweeps get time to accelerate.
       let duration = (.07 + .415 * distance ** .65) * (rising ? 1 : 1.32);
       if (speed) duration = Math.min(duration, 2.5 * distance / speed);
-      return { from: this.x, to: target, velocity: this.vx, duration, age: 0 };
+      return { from: x, to: target, velocity: vx, duration, age: 0 };
     }
 
-    _steer(dt, target, rising) {
+    _steer(dt, rising, body = this) {
       while (dt > 0) {
-        if (this.x === target && !this.vx) return;
-        if (this._move?.to !== target) this._move = this._planMove(target, rising);
-        const move = this._move;
+        if (body.x === this._target && !body.vx) return;
+        if (body._move?.to !== this._target || !!body._move?.rate !== this._driving) {
+          body._move = this._planMove(body, rising);
+        }
+        const move = body._move;
         const remaining = move.duration - move.age;
         if (dt >= remaining) {
-          this.x = move.to;
-          this.vx = 0;
-          this._move = null;
+          body.x = move.to;
+          body.vx = 0;
+          body._move = null;
           dt -= remaining;
           continue;
         }
+        move.age += dt;
+        if (move.rate) {
+          const { age, duration, ramp, rate, velocity } = move;
+          if (age < ramp) {
+            body.vx = velocity + (rate - velocity) * age / ramp;
+            body.x = move.from + (velocity + body.vx) * age / 2;
+          } else if (age > duration - ramp) {
+            body.vx = rate * (duration - age) / ramp;
+            body.x = move.to - body.vx * (duration - age) / 2;
+          } else {
+            body.vx = rate;
+            body.x = move.from + (velocity - rate) * ramp / 2 + rate * age;
+          }
+          return;
+        }
         // Cubic Hermite with current velocity at the start and zero at
         // the end. Rerouting mid-drag preserves both position and velocity.
-        move.age += dt;
         const t = move.age / move.duration;
         const dx = move.to - move.from;
-        this.x = move.from + dx * t*t*(3 - 2*t) + move.velocity * move.duration * t*(1-t)**2;
-        this.vx = (1-t) * (6*t*dx / move.duration + move.velocity * (1-3*t));
+        body.x = move.from + dx * t*t*(3 - 2*t) + move.velocity * move.duration * t*(1-t)**2;
+        body.vx = (1-t) * (6*t*dx / move.duration + move.velocity * (1-3*t));
         return;
       }
+    }
+
+    _futureX(dt, rising) {
+      const body = { x: this.x, vx: this.vx, _move: this._move && { ...this._move } };
+      this._steer(dt, rising, body);
+      return body.x;
+    }
+
+    _sideContact(ball, limit) {
+      // Entering an underside sideways can happen at any point in a frame.
+      // Bracket the first touch, then launch there with the remaining time.
+      const reach = this.reachAt(ball.row);
+      const offset = this.x - ball.x;
+      if (Math.abs(offset) <= reach) return 0;
+      const side = Math.sign(offset);
+      const crossed = t => side * (this._futureX(t, true) - this.ornamentX(ball, this.time + t)) <= reach;
+      if (!crossed(limit)) return Infinity;
+      let lo = 0, hi = limit;
+      while (hi - lo > 1e-10) {
+        const mid = (lo + hi) / 2;
+        if (crossed(mid)) hi = mid;
+        else lo = mid;
+      }
+      return hi;
     }
 
     timeToLanding() {
@@ -118,7 +176,7 @@
         const b = this.balls[i];
         if (b.y <= this.y) {
           const eta = (this.vy + Math.sqrt(this.vy ** 2 + 2 * GRAVITY * (this.y - b.y))) / GRAVITY;
-          if (Math.abs(this.x - this.ornamentX(b, this.time + eta)) <= this.reachAt(b.row)) return eta;
+          if (Math.abs(this._futureX(eta, false) - this.ornamentX(b, this.time + eta)) <= this.reachAt(b.row)) return eta;
         }
       }
       return Infinity;
@@ -129,9 +187,10 @@
       const width = 1 - 2 * m;
       if (row <= 2) {
         const left = row === 1 ? this.random() < 0.5 : this._lastX > 0.5;
-        // Leave the central starting patch clear on small screens.
+        // The raised idle tail sweeps through row one on narrow screens.
+        // Keep that ball farther out, leaving the next row free to vary.
         const outer = Math.max(.175, m);
-        const inner = Math.max(outer, .31 - Math.max(0, m - .09) * 1.12);
+        const inner = Math.max(outer, .31 - Math.max(0, m - .09) * (row === 1 ? 2 : 1.12));
         const offset = outer + (inner - outer) * this.random();
         return left ? offset : 1 - offset;
       }
@@ -161,27 +220,50 @@
 
     _scroll() {
       const rise = this._high - this._launchCamera;
+      const speed = Math.max(0, this._launchSpeed);
+      this.camera = this._launchCamera;
+      this._cameraSpeed = 0;
       if (rise > 0) {
-        const duration = APEX * Math.sqrt(Math.min(1, (rise + 0.35) / HEIGHT));
-        const p = clamp(1 - (APEX - this._flight) / duration);
-        const speed = this._launchSpeed;
-        this.camera = this._launchCamera + rise * p*p*(3 - 2*p) + speed * duration * p*(1-p)**2;
+        // Delay a small pan only from rest. A moving camera must continue
+        // immediately, even when a new jump begins before the previous apex.
+        const duration = speed ? Math.min(APEX, 3 * rise / speed)
+          : APEX * Math.sqrt(Math.min(1, (rise + 0.35) / HEIGHT));
+        const p = clamp((this._flight - (speed ? 0 : APEX - duration)) / duration);
+        this.camera += rise * p*p*(3 - 2*p) + speed * duration * p*(1-p)**2;
         this._cameraSpeed = (1-p) * (6*p*rise / duration + speed * (1-3*p));
-      } else {
-        this._cameraSpeed = 0;
+      }
+      if (this._flight < this._brake) {
+        const remaining = this._brake - this._flight;
+        const velocity = this._launchSpeed * remaining / this._brake;
+        this.camera -= velocity * remaining / 2;
+        this._cameraSpeed += velocity;
       }
       this._fill();
       if (this._flight === APEX) {
         // A retained ornament may be far below a long chain of consumed ones.
         // Track the fox down only as far as needed to show that last chance.
         this._low = Math.max(FLOOR, Math.min(this._high, this.balls[0].y - 0.22 * this.viewHeight));
+        // Start braking sooner on deep drops. At the final reachable ball
+        // the view has already come to rest, even at high fall speeds.
+        const speedAtLow = Math.sqrt(2 * GRAVITY * (this._peak - this._low));
+        this._span = Math.min(this._peak - this._high - .22 * this.viewHeight,
+          Math.max(1, speedAtLow * .13));
       }
     }
 
-    step(dt, targetX = this.x) {
+    _descend() {
+      const span = this._span;
+      const edge = this.y - .22 * this.viewHeight - span;
+      const start = this._high - edge, stop = this._low - edge;
+      this.camera = this._high - ramp(start, span) + ramp(stop, span);
+      this._cameraSpeed = this.vy * (clamp(start / span) - clamp(stop / span));
+    }
+
+    step(dt, targetX = this.x, driving = false) {
       const events = [];
       if (!Number.isFinite(dt)) return events;
-      const target = Number.isFinite(targetX) ? clamp(targetX) : this.x;
+      this._target = Number.isFinite(targetX) ? clamp(targetX) : this.x;
+      this._driving = !!driving;
 
       // Split at exact contact heights and the apex, retaining leftover time.
       // While passing through a row, also catch sideways movement into the
@@ -203,6 +285,8 @@
               if (candidate.y < this._peak) {
                 end = Math.min(end, APEX - Math.sqrt(2 * (this._peak - candidate.y) / GRAVITY));
               }
+              const touch = this._sideContact(candidate, Math.min(dt, end - this._flight));
+              end = Math.min(end, this._flight + touch);
             }
             break;
           }
@@ -222,22 +306,18 @@
         const elapsed = crossing ? duration : dt;
         this._flight = crossing ? end : this._flight + elapsed;
         this.time += elapsed;
-        this._steer(elapsed, target, rising);
+        this._steer(elapsed, rising);
         const fall = this._flight - APEX;
         this.y = this._peak - GRAVITY * fall * fall / 2;
         this.vy = -GRAVITY * fall;
-        if (rising) {
-          this._scroll();
-        } else {
-          const edge = this.y - 0.32 * this.viewHeight;
-          this.camera = this._high - ramp(this._high - edge) + ramp(this._low - edge);
-        }
+        if (rising) this._scroll();
+        else this._descend();
         for (const b of this.balls) if (b.gold) b.x = this.ornamentX(b, this.time);
         dt -= elapsed;
         if (rising) {
           if (this.riseReach === null) continue;
           ball = this.balls.find(b => b.y >= this.y - 1e-9 &&
-            this._underside(b) <= this.y + 1e-9 && Math.abs(this.x - b.x) <= this.reachAt(b.row));
+            this._underside(b) <= this.y + 1e-9 && Math.abs(this.x - b.x) <= this.reachAt(b.row) + 1e-10);
           if (!ball) continue;
         } else {
           if (!crossing) continue;
@@ -246,7 +326,7 @@
         if (!ball) {
           this.phase = "over";
           events.push({ type: "over" });
-        } else if (Math.abs(this.x - ball.x) <= this.reachAt(ball.row)) {
+        } else if (rising || Math.abs(this.x - ball.x) <= this.reachAt(ball.row)) {
           const points = ball.row * (ball.gold ? 100 : 10);
           this.score += points;
           this.balls.splice(this.balls.indexOf(ball), 1);

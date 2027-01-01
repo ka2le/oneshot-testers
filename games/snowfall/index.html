@@ -6,18 +6,33 @@
   <meta name="theme-color" content="#0b193e">
   <title>Snowfall</title>
   <link rel="icon" type="image/webp" href="art/icon.webp">
-  <link rel="preload" href="art/title.webp" as="image">
-  <link rel="stylesheet" href="style.css?v=3">
-  <script defer src="game/physics.js?v=3"></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script defer src="game/physics.js?v=6"></script>
   <script defer src="audio/sound.js?v=3"></script>
-  <script defer src="game/fox.js?v=3"></script>
-  <script defer src="game/scene.js?v=3"></script>
-  <script defer src="game/play.js?v=5"></script>
+  <script defer src="game/fox.js?v=6"></script>
+  <script defer src="game/scene.js?v=6"></script>
+  <script defer src="game/play.js?v=6"></script>
 </head>
 <body>
   <main id="stage" data-view="loading">
     <canvas id="world" aria-label="Steer Asher the white fox into snowballs. Each hit from above or below launches a jump. Golden ornaments score ten times as much."></canvas>
     <output id="score" aria-label="Score" aria-live="polite" aria-atomic="true" hidden>0</output>
+    <div id="menu">
+      <h1 id="brand">Snowfall<svg viewBox="0 0 360 52" aria-hidden="true">
+        <path d="M2 32C70 -9 131 25 201 37S311 40 357 5C314 44 260 53 198 42S70 -6 2 32Z"/>
+      </svg></h1>
+      <div id="result" role="status" hidden>
+        <h2>Game over</h2>
+        <div id="total" aria-label="Final score"></div>
+        <div id="record"></div>
+      </div>
+      <h2 id="paused" hidden>Paused</h2>
+      <div id="status" role="status">Loading…</div>
+      <button id="start" aria-keyshortcuts="Space" hidden>
+        <span>Play</span>
+      </button>
+      <p id="guide"><span class="desktop">Space to jump <b aria-hidden="true">·</b> Mouse to steer</span><span class="touch">Tap to jump <b aria-hidden="true">·</b> Drag to steer</span></p>
+    </div>
     <nav aria-label="Game controls">
       <button id="sound" class="round" aria-label="Mute sound" data-tip="Mute sound" hidden>
         <svg viewBox="0 0 24 24" aria-hidden="true">
@@ -33,21 +48,6 @@
         </svg>
       </button>
     </nav>
-    <div id="menu">
-      <h1 id="brand"><img src="art/title.webp" alt="Snowfall" draggable="false"></h1>
-      <div id="result" role="status" hidden>
-        <h2>Game over</h2>
-        <div id="total" aria-label="Final score"></div>
-        <div id="record"></div>
-      </div>
-      <h2 id="paused" hidden>Paused</h2>
-      <button id="start" aria-keyshortcuts="Space" hidden>
-        <svg viewBox="0 0 22 22" aria-hidden="true"><path d="M4.6 4.3c0-2 1.5-2.8 3.2-1.8l11 6.5c1.7 1 1.7 3 0 4l-11 6.5c-1.7 1-3.2.2-3.2-1.8Z"/></svg>
-        <span>Play</span>
-      </button>
-      <p id="guide"><span class="desktop">Space to jump <b>·</b> Mouse to steer</span><span class="touch">Tap to jump <b>·</b> Drag to steer</span></p>
-      <div id="status" role="status">Loading…</div>
-    </div>
     <noscript>Enable JavaScript to play Snowfall.</noscript>
   </main>
 </body>
