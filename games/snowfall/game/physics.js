@@ -152,34 +152,54 @@
       return body.x;
     }
 
-    _sideContact(ball, limit) {
-      // Entering an underside sideways can happen at any point in a frame.
-      // Bracket the first touch, then launch there with the remaining time.
+    _sideContact(ball, rising, start, limit) {
+      // Check relative motion during the overlap, including a turn or a
+      // moving ornament. Bracket the first touch, then refine its time.
       const reach = this.reachAt(ball.row);
-      const offset = this.x - ball.x;
-      if (Math.abs(offset) <= reach) return 0;
+      const offsetAt = t => t === 0 ? this.x - ball.x
+        : this._futureX(t, rising) - this.ornamentX(ball, this.time + t);
+      const offset = offsetAt(start);
+      if (Math.abs(offset) <= reach + 1e-10) return start;
       const side = Math.sign(offset);
-      const crossed = t => side * (this._futureX(t, true) - this.ornamentX(ball, this.time + t)) <= reach;
-      if (!crossed(limit)) return Infinity;
-      let lo = 0, hi = limit;
-      while (hi - lo > 1e-10) {
-        const mid = (lo + hi) / 2;
-        if (crossed(mid)) hi = mid;
-        else lo = mid;
+      const crossed = t => side * offsetAt(t) <= reach;
+      let lo = start;
+      while (lo < limit) {
+        let hi = Math.min(limit, lo + 1/240);
+        if (!crossed(hi)) {
+          lo = hi;
+          continue;
+        }
+        while (hi - lo > 1e-10) {
+          const mid = (lo + hi) / 2;
+          if (crossed(mid)) hi = mid;
+          else lo = mid;
+        }
+        return hi;
       }
-      return hi;
+      return Infinity;
+    }
+
+    _nextLanding(limit) {
+      // A late sideways catch still counts while the paws are within the
+      // top half-radius. Use the same window for the animation and the hit.
+      for (let i = this.balls.length - 1; i >= 0; i--) {
+        const ball = this.balls[i];
+        const drop = this._peak - ball.y;
+        if (drop < 0) continue;
+        const start = APEX + Math.sqrt(2 * drop / GRAVITY) - this._flight;
+        if (start > limit + 1e-10) break;
+        const depth = this.radius * this.sizeAt(ball.row) * .5;
+        const end = APEX + Math.sqrt(2 * (drop + depth) / GRAVITY) - this._flight;
+        if (end < 0) continue;
+        const eta = this._sideContact(ball, false, Math.max(0, start), Math.min(limit, end));
+        if (eta !== Infinity) return { ball, eta };
+      }
+      return null;
     }
 
     timeToLanding() {
       if (this.vy >= 0) return Infinity;
-      for (let i = this.balls.length - 1; i >= 0; i--) {
-        const b = this.balls[i];
-        if (b.y <= this.y) {
-          const eta = (this.vy + Math.sqrt(this.vy ** 2 + 2 * GRAVITY * (this.y - b.y))) / GRAVITY;
-          if (Math.abs(this._futureX(eta, false) - this.ornamentX(b, this.time + eta)) <= this.reachAt(b.row)) return eta;
-        }
-      }
-      return Infinity;
+      return this._nextLanding(Infinity)?.eta ?? Infinity;
     }
 
     _place(row) {
@@ -266,13 +286,11 @@
       this._driving = !!driving;
 
       // Split at exact contact heights and the apex, retaining leftover time.
-      // While passing through a row, also catch sideways movement into the
-      // underside, including a moving ornament crossing Asher's path.
+      // Sweep sideways movement on both the rise and the landing.
       while (this.phase === "playing" && dt > 0) {
         const rising = this._flight < APEX;
         let ball;
         let end = APEX;
-        let plane;
         if (rising && this.riseReach !== null) {
           for (const candidate of this.balls) {
             if (candidate.y <= this.y + 1e-9) continue;
@@ -281,24 +299,19 @@
             if (contact > this.y + 1e-9) {
               end = APEX - Math.sqrt(2 * (this._peak - contact) / GRAVITY);
             } else {
-              end = Math.min(end, this._flight + 1/240);
               if (candidate.y < this._peak) {
                 end = Math.min(end, APEX - Math.sqrt(2 * (this._peak - candidate.y) / GRAVITY));
               }
-              const touch = this._sideContact(candidate, Math.min(dt, end - this._flight));
+              const touch = this._sideContact(candidate, true, 0, Math.min(dt, end - this._flight));
               end = Math.min(end, this._flight + touch);
             }
             break;
           }
         } else if (!rising) {
-          for (let i = this.balls.length - 1; i >= 0; --i) {
-            if (this.balls[i].y < this.y) {
-              ball = this.balls[i];
-              break;
-            }
-          }
-          plane = ball ? ball.y : this._low - 2;
-          end += Math.sqrt(2 * (this._peak - plane) / GRAVITY);
+          const landing = this._nextLanding(dt);
+          ball = landing?.ball;
+          end = landing ? this._flight + landing.eta
+            : APEX + Math.sqrt(2 * (this._peak - (this._low - 2)) / GRAVITY);
         }
 
         const duration = end - this._flight;
@@ -321,12 +334,13 @@
           if (!ball) continue;
         } else {
           if (!crossing) continue;
-          this.y = plane;
+          // Plant the paws on the surface for a full rebound, even on a graze.
+          this.y = ball ? ball.y : this._low - 2;
         }
         if (!ball) {
           this.phase = "over";
           events.push({ type: "over" });
-        } else if (rising || Math.abs(this.x - ball.x) <= this.reachAt(ball.row)) {
+        } else {
           const points = ball.row * (ball.gold ? 100 : 10);
           this.score += points;
           this.balls.splice(this.balls.indexOf(ball), 1);
