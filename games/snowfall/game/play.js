@@ -45,23 +45,47 @@
     if (document.activeElement?.hidden) document.activeElement.blur();
   }
 
-  async function enterFullscreen() {
-    if (document.fullscreenElement || document.webkitFullscreenElement) return;
-    const root = document.documentElement;
-    const request = root.requestFullscreen || root.webkitRequestFullscreen;
-    try {
-      await request?.call(root);
-    } catch { /* Continue the jump in the current window if fullscreen is blocked. */ }
+  const fullscreen = get("fullscreen"), root = document.documentElement;
+  const request = root.requestFullscreen || root.webkitRequestFullscreen;
+  const exit = document.exitFullscreen || document.webkitExitFullscreen;
+  const isFullscreen = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  let autoFullscreen = true, tipTimer;
+  function syncFullscreen() {
+    const active = isFullscreen();
+    const label = active ? "Exit fullscreen" : "Enter fullscreen";
+    fullscreen.classList.toggle("active", active);
+    fullscreen.setAttribute("aria-label", label);
+    fullscreen.dataset.tip = label;
+    fullscreen.hidden = !request || !exit || !(document.fullscreenEnabled ?? document.webkitFullscreenEnabled);
   }
+  syncFullscreen();
+  async function setFullscreen(active, manual = false) {
+    if (active === isFullscreen() || fullscreen.hidden) return;
+    try {
+      if (active) await request.call(root);
+      else await exit.call(document);
+    } catch (error) {
+      if (!manual) return;
+      console.warn("Fullscreen unavailable", error);
+      fullscreen.dataset.tip = "Fullscreen unavailable";
+      fullscreen.classList.add("show-tip");
+      clearTimeout(tipTimer);
+      tipTimer = setTimeout(() => {
+        fullscreen.classList.remove("show-tip");
+        syncFullscreen();
+      }, 2500);
+    }
+  }
+  fullscreen.addEventListener("click", () => setFullscreen(!isFullscreen(), true));
 
   function start(event) {
     if (view === "error") return location.reload();
     if (view === "playing" || view === "loading") return;
     audio?.unlock();
-    if (view === "ready") {
+    if (view === "ready" && autoFullscreen) {
       // Touch and pen grant user activation on release. Start the jump immediately.
       fullscreenOnRelease = event?.type === "pointerdown" && event.pointerType !== "mouse";
-      if (!fullscreenOnRelease) enterFullscreen();
+      if (!fullscreenOnRelease) setFullscreen(true);
     }
     if (view === "paused") {
       audio?.pause(false);
@@ -172,7 +196,7 @@
       pointer = null;
       // Some mobile browsers grant audio playback only on release.
       if (name === "pointerup" && view === "playing" && audio?.ctx?.state === "suspended") audio.unlock();
-      if (fullscreenOnRelease && name === "pointerup" && view === "playing") enterFullscreen();
+      if (fullscreenOnRelease && name === "pointerup" && view === "playing") setFullscreen(true);
       fullscreenOnRelease = false;
     });
   }
@@ -189,7 +213,7 @@
   });
 
   // Long press for touch help, without firing the button on release.
-  for (const button of [pause, sound]) {
+  for (const button of [pause, sound, fullscreen]) {
     let timer, held = false;
     button.addEventListener("pointerdown", e => {
       held = false;
@@ -250,7 +274,11 @@
   // Browsers can consume Escape to leave fullscreen before the game sees it.
   for (const name of ["fullscreenchange", "webkitfullscreenchange"]) {
     document.addEventListener(name, () => {
-      if (!document.fullscreenElement && !document.webkitFullscreenElement) freeze();
+      syncFullscreen();
+      if (!isFullscreen()) {
+        autoFullscreen = false;
+        freeze();
+      }
     });
   }
   window.addEventListener("resize", () => {

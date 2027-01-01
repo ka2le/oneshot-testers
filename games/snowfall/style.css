@@ -143,7 +143,8 @@ nav {
   border-radius: 51% 49% 53% 47% / 47% 52% 48% 53%;
 }
 .round svg { width: 54%; height: 54% }
-#sound svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
+#fullscreen.active .expand, #fullscreen:not(.active) .shrink { display: none }
+#fullscreen svg, #sound svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round }
 .round::after {
   content: attr(data-tip);
   position: absolute;
@@ -213,15 +214,17 @@ h2 { font: 400 min(17vw, clamp(52px, 10.5dvh, 124px))/1.08 var(--pen) }
   #menu { --play-y: 43%; --play-height: clamp(48px, 6.6dvh, 72px) }
   #guide { font-size: clamp(20px, 6.2vw, 28px); top: calc(var(--play-y) + var(--play-height) * .5 + clamp(27px, 4dvh, 40px)) }
 }
-@media (max-aspect-ratio: 1/1), (max-width: 559px) {
+@media (max-aspect-ratio: 1/1), (max-width: 699px) {
   #score {
     left: max(var(--inset), env(safe-area-inset-left));
     translate: none;
     transform-origin: left center;
   }
-  /* Leave room for both controls, even at the peak of a ten-digit score pulse. */
+  /* Leave room for all three controls during the score pulse. */
+  #score { --available: calc(100vw - 3 * var(--control) - 2 * var(--inset) - 27px);
+    font-size: min(var(--score-size), calc(var(--available) / 5.8)); }
   #score.long {
-    font-size: min(calc((100vw - 2 * (var(--control) + var(--inset)) - 18px) / 8.5), var(--score-size));
+    font-size: min(calc(var(--available) / 8.5), var(--score-size));
   }
 }
 @media (max-height: 535px) {
